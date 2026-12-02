@@ -40,10 +40,12 @@ async def zelzal_gpt(event):
     chat = "@GPT4Telegrambot"
     if not zilzal and not event.reply_to_msg_id:
         return await edit_or_reply(event, "**⎉╎بالـرد ع سـؤال او باضـافة السـؤال للامـر**\n**⎉╎مثـــال :**\n`.زد من هو مكتشف الجاذبية الارضية`")
-    if not zilzal and event.reply_to_msg_id and zzz.text:
+    if not zilzal and event.reply_to_msg_id and zzz and zzz.text:
         zelzal = zzz.text
-    if not event.reply_to_msg_id:
-        zelzal = event.pattern_match.group(1)
+    elif zilzal:
+        zelzal = zilzal
+    if not zelzal:
+        return await edit_or_reply(event, "**⎉╎بالـرد ع سـؤال او باضـافة السـؤال للامـر**\n**⎉╎مثـــال :**\n`.زد من هو مكتشف الجاذبية الارضية`")
     zed = await edit_or_reply(event, "**⎉╎جـارِ الاتصـال بـ الذكـاء الاصطنـاعـي\n⎉╎الرجـاء الانتظـار .. لحظـات**")
     async with borg.conversation(chat) as conv:
         try:
@@ -97,10 +99,12 @@ async def zelzal_gpt(event):
     chat = "@GPT4Telegrambot"
     if not zilzal and not event.reply_to_msg_id:
         return await edit_or_reply(event, "**⎉╎بالـرد ع سـؤال او باضـافة السـؤال للامـر**\n**⎉╎مثـــال :**\n`.زد من هو مكتشف الجاذبية الارضية`")
-    if not zilzal and event.reply_to_msg_id and zzz.text:
+    if not zilzal and event.reply_to_msg_id and zzz and zzz.text:
         zelzal = zzz.text
-    if not event.reply_to_msg_id:
-        zelzal = event.pattern_match.group(1)
+    elif zilzal:
+        zelzal = zilzal
+    if not zelzal:
+        return await edit_or_reply(event, "**⎉╎بالـرد ع سـؤال او باضـافة السـؤال للامـر**\n**⎉╎مثـــال :**\n`.زد من هو مكتشف الجاذبية الارضية`")
     zed = await edit_or_reply(event, "**⎉╎جـارِ الاتصـال بـ الذكـاء الاصطنـاعـي\n⎉╎الرجـاء الانتظـار .. لحظـات**")
     async with borg.conversation(chat) as conv:
         try:
