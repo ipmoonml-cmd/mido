@@ -64,7 +64,7 @@
 param(
     [ValidateSet("Install", "Update", "Setup", "Check", "Start", "Repair")]
     [string]$Mode = "Install",
-    [string]$RepoUrl = "https://github.com/10Mohammed1/mido.git",
+    [string]$RepoUrl = "https://github.com/ipmoonml-cmd/mido.git",
     [string]$RepoDir = $(if ($env:USERPROFILE) { Join-Path $env:USERPROFILE "Mido" } else { Join-Path (Get-Location).Path "Mido" }),
     [string]$Branch = "main",
     [string]$Token,

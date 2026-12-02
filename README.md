@@ -14,8 +14,20 @@
 **أسرع طريقة — سطر واحد يُلصق في PowerShell (بلا توكن ولا تنزيل ملفات):**
 
 ```powershell
-irm https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
+irm https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
 ```
+
+## التنصيب على لينكس (VPS أو أي جهاز لينكس)
+
+**أمر واحد:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/install.sh | bash
+```
+
+المثبّت بيعمل كل حاجة: بايثون والمكتبات وffmpeg وImageMagick، ونسخ
+المشروع، والإعداد التفاعلي لتيليجرام، وتشغيل البوت كخدمة بتقوم لوحدها
+بعد إعادة التشغيل. تفاصيل أكتر: `install.py --help`.
 
 > لو أُعيد المستودع إلى خاص في يوم ما، يعمل السطر نفسه لكن سيطلب توكن GitHub تلقائيًا
 > عند فشل التنزيل المباشر (لا يُكتب على القرص ولا يُطبع).

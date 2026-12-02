@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$repo = "10Mohammed1/mido"
+$repo = "ipmoonml-cmd/mido"
 $branch = "main"
 $installerUrl = "https://raw.githubusercontent.com/$repo/$branch/Mido-RDP-Install.ps1"
 $tempInstaller = Join-Path ([IO.Path]::GetTempPath()) ("Mido-RDP-Install-" + [guid]::NewGuid().ToString("N") + ".ps1")

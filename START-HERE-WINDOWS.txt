@@ -15,14 +15,14 @@
 
   سطر واحد جاهز للصق (المستودع عام — بلا أي توكن):
 
-  irm https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
+  irm https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
 
   ينزّل المشغّل → يثبّت كل شيء → يسألك بيانات تيليجرام → يفحص المشروع.
 
   (لو صار المستودع خاصًا في يوم ما، استخدم السطر الأطول أدناه — يطلب توكن GitHub
    تلقائيًا فقط عند فشل التنزيل المباشر:)
 
-  $ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $s=Read-Host 'GitHub token' -AsSecureString; $t=[System.Net.NetworkCredential]::new('',$s).Password; $h=@{Authorization="token $t";'User-Agent'='Mido'}; $p="$env:TEMP\Mido-OneClick.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing; $env:MIDO_GITHUB_TOKEN=$t; powershell -NoProfile -ExecutionPolicy Bypass -File $p; Remove-Item Env:\MIDO_GITHUB_TOKEN -ErrorAction SilentlyContinue
+  $ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $s=Read-Host 'GitHub token' -AsSecureString; $t=[System.Net.NetworkCredential]::new('',$s).Password; $h=@{Authorization="token $t";'User-Agent'='Mido'}; $p="$env:TEMP\Mido-OneClick.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing; $env:MIDO_GITHUB_TOKEN=$t; powershell -NoProfile -ExecutionPolicy Bypass -File $p; Remove-Item Env:\MIDO_GITHUB_TOKEN -ErrorAction SilentlyContinue
 
   أو نفس السطر الطويل مكتوبًا على أسطر (يمكن لصق الأسطر معًا):
 
@@ -32,7 +32,7 @@
   $t=[System.Net.NetworkCredential]::new('',$s).Password
   $h=@{Authorization="token $t"; 'User-Agent'='Mido'}
   $p="$env:TEMP\Mido-OneClick.ps1"
-  Invoke-WebRequest 'https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing
+  Invoke-WebRequest 'https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing
   $env:MIDO_GITHUB_TOKEN=$t
   powershell -NoProfile -ExecutionPolicy Bypass -File $p
   Remove-Item Env:\MIDO_GITHUB_TOKEN -ErrorAction SilentlyContinue
