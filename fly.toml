@@ -1,0 +1,30 @@
+# Fly.io deployment for the Mido userbot
+# Deploy with: flyctl launch --no-public-ips (or import this repo in flyctl)
+# Then set the secrets (never commit them):
+#   flyctl secrets set API_ID=... API_HASH=... BOT_TOKEN=... DATABASE_URL="sqlite:///./Mido.db"
+# And create the volume once: flyctl volumes create mido_data --size 1 --region iad
+# The bot is a worker (no public web service), so it stays running.
+
+app = "mido-userbot"
+primary_region = "iad"
+
+[env]
+  DATABASE_URL = "sqlite:///./Mido.db"
+  TZ = "Africa/Cairo"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# No [[services]] / [http_service]: this is a background worker, not a web app.
+# A machine without services does not auto-stop.
+
+[vm]
+  size = "shared-cpu-1x"
+  memory_mb = 512
+
+[[mounts]]
+  source = "mido_data"
+  destination = "/root/zira/data"
+
+[deploy]
+  strategy = "immediate"
