@@ -3,9 +3,8 @@ import os
 import re
 import time
 
-import heroku3
 import lottie
-import requests
+import urllib.request
 import spamwatch as spam_watch
 from validators.url import url
 
@@ -22,21 +21,14 @@ from ..sql_helper.globals import gvarstatus
 bot = zedub
 LOGS = logging.getLogger(__name__)
 USERID = zedub.uid if Config.OWNER_ID == 0 else Config.OWNER_ID
-ALIVE_NAME = Config.ALIVE_NAME
+ALIVE_NAME = Config.ALIVE_NAME or "Mido"
 
-try:
-    Heroku = heroku3.from_key(Config.HEROKU_API_KEY) if Config.HEROKU_API_KEY else None
-except Exception:
-    Heroku = None  # Heroku not configured / unreachable here
-heroku_api = "https://api.heroku.com"
-HEROKU_APP_NAME = Config.HEROKU_APP_NAME
-HEROKU_API_KEY = Config.HEROKU_API_KEY
 
 thumb_image_path = os.path.join(Config.TMP_DOWNLOAD_DIRECTORY, "thumb_image.jpg")
 
 # mention user
-mention = f"[{Config.ALIVE_NAME}](tg://user?id={USERID})"
-hmention = f"<a href = tg://user?id={USERID}>{Config.ALIVE_NAME}</a>"
+mention = f"[{ALIVE_NAME}](tg://user?id={USERID})"
+hmention = f"<a href = tg://user?id={USERID}>{ALIVE_NAME}</a>"
 
 PM_START = []
 PMMESSAGE_CACHE = {}
@@ -65,7 +57,7 @@ if Config.THUMB_IMAGE is not None:
     if check:
         try:
             with open(thumb_image_path, "wb") as f:
-                f.write(requests.get(Config.THUMB_IMAGE).content)
+                f.write(urllib.request.urlopen(Config.THUMB_IMAGE).read())
         except Exception as e:
             LOGS.info(str(e))
 

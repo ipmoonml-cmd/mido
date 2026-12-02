@@ -12,13 +12,13 @@ import logging
 import glob
 import os
 import sys
-import urllib.request
 from datetime import timedelta
 from pathlib import Path
 from random import randint
 from datetime import datetime as dt
-from pytz import timezone
-import heroku3
+from zoneinfo import ZoneInfo
+
+from zira.helpers.utils.http import aget
 
 from telethon import Button, functions, types, utils
 from telethon.tl.functions.channels import JoinChannelRequest
@@ -48,46 +48,32 @@ Zed_Dev = (8483582680, 8737160202)
 # the source's force-subscribe channel list: emptied on purpose.  `saves()` is
 # already disabled, this list is kept only as an empty placeholder.
 zchannel = set()
-heroku_api = "https://api.heroku.com"
-if Config.HEROKU_APP_NAME is not None and Config.HEROKU_API_KEY is not None:
-    try:
-        Heroku = heroku3.from_key(Config.HEROKU_API_KEY)
-        app = Heroku.app(Config.HEROKU_APP_NAME)
-        heroku_var = app.config()
-    except Exception:
-        Heroku = None
-        app = None
-        heroku_var = {}
-else:
-    app = None
-    # the source never defined heroku_var for VPS deployments, which made
-    # autovars()/autoname() die with `name 'heroku_var' is not defined`.
-    # A plain dict keeps those helpers working (and inert) without heroku.
-    heroku_var = {}
+# Local runtime vars (plain dict, applied to the local environment).
+local_vars = {}
 
 if ENV:
     VPS_NOLOAD = ["vps"]
 elif os.path.exists("config.py"):
-    VPS_NOLOAD = ["heroku"]
+    VPS_NOLOAD = []
 else:
     # fresh clone without a local config.py (Windows install, Docker, …):
     # the plugin loader still needs a list, otherwise it dies with a
     # confusing `name 'VPS_NOLOAD' is not defined` error.
-    VPS_NOLOAD = ["heroku"]
+    VPS_NOLOAD = []
 
 bot = zedub
 DEV = 8483582680
 
 async def autovars():
-    if "ENV" in heroku_var:
+    if "ENV" in local_vars:
         return
     LOGS.info("جـارِ اضافـة بقيـة الفـارات .. تلقائيـاً")
     zzenv = "ANYTHING"
     zzcom = "."
     zzztz = "Asia/Baghdad"
-    heroku_var["ENV"] = zzenv
-    heroku_var["COMMAND_HAND_LER"] = zzcom
-    heroku_var["TZ"] = zzztz
+    local_vars["ENV"] = zzenv
+    local_vars["COMMAND_HAND_LER"] = zzcom
+    local_vars["TZ"] = zzztz
     LOGS.info("تم اضافـة بقيـة الفـارات .. بنجـاح")
 
 async def autoname():
@@ -99,7 +85,7 @@ async def autoname():
     zelzal = await bot.get_me()
     zzname = f"{zelzal.first_name}"
     tz = Config.TZ
-    tzDateTime = dt.now(timezone(tz))
+    tzDateTime = dt.now(ZoneInfo(tz))
     zdate = tzDateTime.strftime('%Y/%m/%d')
     militaryTime = tzDateTime.strftime('%H:%M')
     ztime = dt.strptime(militaryTime, "%H:%M").strftime("%I:%M %p")
@@ -111,7 +97,10 @@ async def autoname():
         addgvar(zd, zzd)
         addgvar(zt, zzt)
     LOGS.info(f"تم اضافـة اسـم المستخـدم {zzname} .. بنجـاح")
-    heroku_var["ALIVE_NAME"] = zzname
+    local_vars["ALIVE_NAME"] = zzname
+    # كان الاسم بيتحط في local_vars بس ومحدش بيقراه، فـ Config.ALIVE_NAME كان
+    # بيفضل None والمنشن كان بيطلع "None" — ثبّت الاسم في Config نفسه.
+    Config.ALIVE_NAME = zzname
 
 async def setup_bot():
     """
@@ -391,8 +380,8 @@ async def install_externalrepo(repo, branch, cfolder):
         repourl = zedREPO
         gcmd = f"git clone {zedREPO} {cfolder}"
         errtext = f"The link({zedREPO}) you provided for `EXTERNAL_REPO` in vars is invalid. please recheck that link"
-    response = urllib.request.urlopen(repourl)
-    if response.code != 200:
+    resp = await aget(repourl)
+    if resp.status_code != 200:
         LOGS.error(errtext)
         return await zedub.tgbot.send_message(BOTLOG_CHATID, errtext)
     await runcmd(gcmd)
