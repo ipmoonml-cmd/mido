@@ -1,14 +1,16 @@
-FROM zilzalll/zthon:slim-buster
+FROM python:3.12-slim
 
-COPY . /root/zira
+# System packages the bot needs: ffmpeg (voice/video), ImageMagick (wand),
+# git (repo helpers). No Node, no third-party base image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg imagemagick git \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /root/zira
+WORKDIR /app
 
-RUN curl -sL https://deb.nodesource.com/setup_16.x | bash -
-RUN apt-get install -y nodejs
-RUN npm i -g npm
-RUN pip3 install --no-cache-dir -r requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-ENV PATH="/home/zira/bin:$PATH"
+COPY . .
 
-CMD ["python3","-m","zira"]
+CMD ["python3", "-m", "zira"]
