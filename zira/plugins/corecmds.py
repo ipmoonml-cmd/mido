@@ -151,7 +151,7 @@ async def unload(event):
     info={
         "header": "لـ الغـاء تنصيب اي ملـف من السـورس.",
         "الوصـف": "To stop functioning of that plugin and remove that plugin from bot.",
-        "ملاحظـه": "To unload a plugin permanently from bot set NO_LOAD var in heroku with that plugin name, give space between plugin names if more than 1.",
+        "ملاحظـه": "To unload a plugin permanently from bot set NO_LOAD var in .env / config with that plugin name, give space between plugin names if more than 1.",
         "الاستخـدام": "{tr}الغاء نصب + اسم الملف",
         "مثــال": "{tr}الغاء نصب الاوامر",
     },
@@ -192,7 +192,7 @@ async def unload(event):
     info={
         "header": "لـ الغـاء تنصيب اي ملـف من السـورس.",
         "الوصـف": "To stop functioning of that plugin and remove that plugin from bot.",
-        "ملاحظـه": "To unload a plugin permanently from bot set NO_LOAD var in heroku with that plugin name, give space between plugin names if more than 1.",
+        "ملاحظـه": "To unload a plugin permanently from bot set NO_LOAD var in .env / config with that plugin name, give space between plugin names if more than 1.",
         "الاستخـدام": "{tr}الغاء تنصيب + اسم الملف",
         "مثــال": "{tr}الغاء تنصيب الاوامر",
     },

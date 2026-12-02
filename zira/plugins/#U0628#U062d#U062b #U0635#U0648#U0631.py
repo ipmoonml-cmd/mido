@@ -20,6 +20,7 @@ from urllib.parse import urlencode
 
 from . import zedub
 from ..Config import Config
+from zira.helpers.utils.http import aget
 
 ZELZAL_APP_ID = "6e65179ed1d879f3d905e28ef8803625"
 
@@ -46,18 +47,18 @@ async def _(event):
             "app_id": ZELZAL_APP_ID,
             "p": "GoogleImages"
         }
-        reponse = await requests.get(
+        reponse = await aget(
             input_url,
             params=data,
             headers=headers
         )
-        response = await reponse.json()
+        response = reponse.json()
         for result in response["results"]:
             if len(url_lst) > 9:
                 break
             caption = result.get("description")
             image_url = result.get("url")
-            image_req_set = await requests.get(image_url)
+            image_req_set = await aget(image_url)
             image_file_name = str(time.time()) + "" + guess_extension(
                 image_req_set.headers.get("Content-Type")
             )
@@ -66,7 +67,7 @@ async def _(event):
                 image_file_name
             )
             with open(image_save_path, "wb") as f_d:
-                f_d.write(await image_req_set.read())
+                f_d.write(image_req_set.content)
             url_lst.append(image_save_path)
     if not url_lst:
         await event.edit(f"**- اووبـس .. لم استطـع ايجـاد صـور عـن {zedthon} ؟!**\n**- حـاول مجـدداً واكتـب الكلمـه بشكـل صحيح**")
@@ -112,18 +113,18 @@ async def _(event):
             "app_id": ZELZAL_APP_ID,
             "p": "GoogleImages"
         }
-        reponse = await requests.get(
+        reponse = await aget(
             input_url,
             params=data,
             headers=headers
         )
-        response = await reponse.json()
+        response = reponse.json()
         for result in response["results"]:
             if len(url_lst) > 9:
                 break
             caption = result.get("description")
             image_url = result.get("url")
-            image_req_set = await requests.get(image_url)
+            image_req_set = await aget(image_url)
             image_file_name = str(time.time()) + "" + guess_extension(
                 image_req_set.headers.get("Content-Type")
             )
@@ -132,7 +133,7 @@ async def _(event):
                 image_file_name
             )
             with open(image_save_path, "wb") as f_d:
-                f_d.write(await image_req_set.read())
+                f_d.write(image_req_set.content)
             url_lst.append(image_save_path)
     if not url_lst:
         await event.edit(f"**- اووبـس .. لم استطـع ايجـاد خلفيـات عـن {zedthon} ؟!**\n**- حـاول مجـدداً واكتـب الكلمـه بشكـل صحيح**")

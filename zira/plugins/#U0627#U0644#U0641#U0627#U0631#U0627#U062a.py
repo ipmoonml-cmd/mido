@@ -14,7 +14,6 @@ import asyncio
 import math
 import os
 
-import heroku3
 import urllib3
 import random
 import string
@@ -35,16 +34,11 @@ from ..Config import Config
 from ..core.logger import logging
 from ..core.managers import edit_delete, edit_or_reply
 from ..core.managers import edit_delete as ed
+from ..core.restart import restart_process
+from mido.config_io import read_env_file, write_env_file
 from ..helpers.functions import delete_conv
 from ..sql_helper.globals import addgvar, delgvar, gvarstatus
 
-try:
-    Heroku = heroku3.from_key(Config.HEROKU_API_KEY) if Config.HEROKU_API_KEY else None
-except Exception:
-    Heroku = None
-heroku_api = "https://api.heroku.com"
-HEROKU_APP_NAME = Config.HEROKU_APP_NAME
-HEROKU_API_KEY = Config.HEROKU_API_KEY
 from . import BOTLOG_CHATID, mention
 
 
@@ -88,16 +82,10 @@ ZelzalVP_cmd = (
     "⪼ `.اضف فار كليشة البوت` بالـرد ع الكليشـة لـ اضـافة كليشـة ستـارت\n\n"
     "⪼ `.اضف فار زر الستارت` بالـرد ع يوزرك او يوزر قناتك لـ اضـافة زر الستـارت\n\n"
     "⪼ `.اضف فار رمز الوقتي` بالـرد ع رمـز\n\n"
-    "⪼ `.اضف فار زخرفة الوقتي` بالـرد ع ارقـام الزغـرفه\n\n"
     "⪼ `.اضف فار البايو الوقتي` بالـرد ع البـايـو\n\n"
-    "⪼ `.اضف فار اسم المستخدم` بالـرد ع اسـم\n\n"
-    "⪼ `.اضف فار كروب الرسائل` بالـرد ع ايدي الكـروب\n\n"
     "⪼ `.اضف فار كروب السجل` بالـرد ع ايدي الكـروب\n\n"
-    "⪼ `.اضف فار ايديي` بالـرد ع ايدي حسـابك\n\n"
-    "⪼ `.اضف فار نقطة الاوامر` بالـرد ع الـرمز الجديـد\n\n"
     "⪼ `.اضف فار نوم الترحيب` بالـرد ع رقـم الساعة لبداية نوم الترحيب المؤقت\n\n"
     "⪼ `.اضف فار ثواني لانهائي` بالـرد ع رقـم لعـدد الثوانـي الفاصـله بيـن كل عمليـة تجميـع فـي الامـر لانهائـي\n\n"
-    "⪼ `.اضف فار رسائل الحماية` بالـرد ع رقـم لعدد رسائل تحذيـرات حماية الخاص\n\n\n"
     "⪼ `.جلب فار` + اسـم الفـار\n\n"
     "⪼ `.حذف فار` + اسـم الفـار\n\n"
     "⪼ `.رفع مطور` بالـرد ع الشخـص لرفعـه مطـور تحكـم كامـل بالاوامـر\n\n"
@@ -288,240 +276,6 @@ async def variable(event):
         else:
             addgvar(variable, vinfo)
             await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎الايديات المضـافة** \n {} \n\n**⎉╎الان قـم بـ ارسـال الامـر ↶** (`.سوبر` + عدد الثواني + عدد مرات التكرار)**بالـرد ع نـص او ميديـا بنـص . .**".format(input_str, vinfo))
-    elif input_str == "اسم المستخدم" or input_str == "الاسم":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "ALIVE_NAME"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-
-    elif input_str == "رسائل الحماية" or input_str == "رسائل الحمايه" or input_str == "رسائل الخاص" or input_str == "رسائل حماية الخاص" or input_str == "عدد التحذيرات":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "✾╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "MAX_FLOOD_IN_PMS"
-        await asyncio.sleep(1.5)
-        if vinfo.isdigit():
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            return await zed.edit("**⎉╎خطـأ .. قم بالـرد ع رقـم فقـط ؟!**")
-        heroku_var[variable] = vinfo
-
-    elif input_str == "كود تيرمكس" or input_str == "كود السيشن" or input_str == "كود سيشن":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "STRING_SESSION"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-
-    elif input_str == "كروب الرسائل" or input_str == "كروب التخزين" or input_str == "كروب الخاص":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "PM_LOGGER_GROUP_ID"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "السجل" or input_str == "كروب السجل":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "PRIVATE_GROUP_BOT_API_ID"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "السجل 2" or input_str == "كروب السجل 2":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "PRIVATE_GROUP_ID"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "قناة السجل" or input_str == "قناة السجلات":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "PRIVATE_CHANNEL_BOT_API_ID"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "قناة الملفات" or input_str == "قناة الاضافات":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "PLUGIN_CHANNEL"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "ايديي" or input_str == "ايدي الحساب":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "OWNER_ID"
-        await asyncio.sleep(1.5)
-        if vinfo.isdigit():
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            return await zed.edit("**⎉╎خطـأ .. قم بالـرد ع رقـم فقـط ؟!**")
-        heroku_var[variable] = vinfo
-    elif input_str == "نقطة الاوامر" or input_str == "نقطه الاوامر":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "COMMAND_HAND_LER"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "التوكن" or input_str == "توكن البوت":
-        variable = "TG_BOT_TOKEN"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "معرف البوت" or input_str == "معرف بوت":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "TG_BOT_USERNAME"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "الريبو" or input_str == "السورس":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "UPSTREAM_REPO"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "توكن المكافح" or input_str == "كود المكافح" or input_str == "مكافح التخريب" or input_str == "مكافح التفليش":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "SPAMWATCH_API"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
-    elif input_str == "توكن الذكاء" or input_str == "مفتاح الذكاء" or input_str == "الذكاء":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "OPENAI_API_KEY"
-        await asyncio.sleep(1.5)
-        if variable in heroku_var:
-            await zed.edit("**⎉╎تم تغييـر {} بنجـاح ☑️**\n**⎉╎المتغيـر : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        else:
-            await zed.edit("**⎉╎تم اضافـة {} بنجـاح ☑️** \n**⎉╎المضاف اليه :**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, vinfo))
-        heroku_var[variable] = vinfo
     elif input_str == "ايقاف الترحيب" or input_str == "نوم الترحيب":
         variable = "TIME_STOP"
         await asyncio.sleep(1.5)
@@ -558,19 +312,6 @@ async def variable(event):
     input_str = event.text[9:]
     if (input_str == "من" or input_str == "الى" or input_str == "الترحيب") or "رسائلي" in input_str or "رسائله" in input_str:
         return
-    if Config.HEROKU_API_KEY is None:
-        return await ed(
-            event,
-            "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ",
-        )
-    if Config.HEROKU_APP_NAME is not None:
-        app = Heroku.app(Config.HEROKU_APP_NAME)
-    else:
-        return await ed(
-            event,
-            "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.",
-        )
-    heroku_var = app.config()
     zed = await edit_or_reply(event, "**⎉╎جـاري حـذف الفـار مـن بـوتك 🚮...**")
     # All Rights Reserved for "Mido" "Mido الهيبـه"
     if input_str == "كليشة الفحص" or input_str == "كليشه الفحص":
@@ -700,20 +441,6 @@ async def variable(event):
         	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
         delgvar("CUSTOM_ALIVE_EMZED")
         await zed.edit("**⎉╎تم حـذف فـار {} . . بنجـاح ☑️**".format(input_str))
-    elif input_str == "زخرفه الوقتي" or input_str == "زخرفة الوقتي":
-        variable = "ZI_FN"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-    elif input_str == "رسائل الحماية" or input_str == "رسائل الحمايه" or input_str == "رسائل الخاص" or input_str == "رسائل حماية الخاص" or input_str == "عدد التحذيرات":
-        variable = "MAX_FLOOD_IN_PMS"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
     elif input_str == "البايو" or input_str == "البايو الوقتي" or input_str == "النبذه الوقتيه":
         variable = "DEFAULT_BIO"
         await asyncio.sleep(1.5)
@@ -721,53 +448,6 @@ async def variable(event):
         	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
         delgvar("DEFAULT_BIO")
         await zed.edit("**⎉╎تم حـذف فـار {} . . بنجـاح ☑️**".format(input_str))
-    elif input_str == "اسم المستخدم" or input_str == "الاسم":
-        variable = "ALIVE_NAME"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-    elif input_str == "كروب الرسائل" or input_str == "كروب التخزين" or input_str == "كروب الخاص":
-        variable = "PM_LOGGER_GROUP_ID"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "السجل" or input_str == "كروب السجل":
-        variable = "PRIVATE_GROUP_BOT_API_ID"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "السجل 2" or input_str == "كروب السجل 2":
-        variable = "PRIVATE_GROUP_ID"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "قناة السجل" or input_str == "قناة السجلات":
-        variable = "PRIVATE_CHANNEL_BOT_API_ID"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "قناة الملفات" or input_str == "قناة الاضافات":
-        variable = "PLUGIN_CHANNEL"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
     elif input_str == "التحقق" or input_str == "كود التحقق":
         variable = "TG_2STEP_VERIFICATION_CODE"
         await asyncio.sleep(1.5)
@@ -776,53 +456,6 @@ async def variable(event):
         delgvar("TG_2STEP_VERIFICATION_CODE")
         await zed.edit("**⎉╎تم حـذف فـار {} . . بنجـاح ☑️**".format(input_str))
 
-    elif input_str == "ايديي" or input_str == "ايدي الحساب":
-        variable = "OWNER_ID"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "نقطة الاوامر" or input_str == "نقطه الاوامر":
-        variable = "COMMAND_HAND_LER"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "التوكن" or input_str == "توكن البوت":
-        variable = "TG_BOT_TOKEN"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "معرف البوت" or input_str == "معرف بوت":
-        variable = "TG_BOT_USERNAME"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "الريبو" or input_str == "السورس":
-        variable = "UPSTREAM_REPO"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
-
-    elif input_str == "اسمي التلقائي" or input_str == "الاسم التلقاائي":
-        variable = "AUTONAME"
-        await asyncio.sleep(1.5)
-        if variable not in heroku_var:
-        	return await zed.edit("**⎉╎عـذࢪاً عـزيـزي .. انت لـم تقـم باضـافـة فـار {} اصـلاً...**".format(input_str))
-        await zed.edit("**⎉╎تم حـذف {} بنجـاح ☑️**\n**⎉╎المتغيـر المحـذوف : ↶**\n `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str, heroku_var[variable]))
-        del heroku_var[variable]
     elif input_str == "ايموجي الايدي" or input_str == "ايموجي ايدي" or input_str == "رمز الايدي" or input_str == "رمز ايدي" or input_str == "الرمز ايدي":
         variable = gvarstatus("CUSTOM_ALIVE_EMOJI")
         await asyncio.sleep(1.5)
@@ -939,118 +572,6 @@ async def custom_zed(event):
         else:
             await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
 
-    elif input_str == "اسم المستخدم" or input_str == "الاسم":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "ALIVE_NAME"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار اسـم المستخـدم غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع الاسم استخـدم الامـر : ↶**\n `.اضف فار اسم المستخدم` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "كود تيرمكس" or input_str == "كود السيشن" or input_str == "كود سيشن":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "STRING_SESSION"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار اسـم المستخـدم غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع الاسم استخـدم الامـر : ↶**\n `.اضف فار اسم المستخدم` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "ايديي" or input_str == "ايدي الحساب":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "OWNER_ID"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار ايـدي الحسـاب غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع الايـدي فقـط استخـدم الامـر : ↶**\n `.اضف فار ايدي الحساب` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "نقطة الاوامر" or input_str == "نقطه الاوامر":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "COMMAND_HAND_LER"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار نقطـة الاوامـر غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع الرمـز فقـط استخـدم الامـر : ↶**\n `.اضف فار نقطة الاوامر` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "التوكن" or input_str == "توكن البوت":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "TG_BOT_TOKEN"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار توكـن البـوت غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع التوكـن فقـط استخـدم الامـر : ↶**\n `.اضف فار التوكن` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "معرف البوت" or input_str == "معرف بوت":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "TG_BOT_USERNAME"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار معرف البوت غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع المعرف استخـدم الامـر : ↶**\n `.اضف فار معرف البوت` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "الريبو" or input_str == "السورس":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "UPSTREAM_REPO"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار الريبـو غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع رابط السورس الرسمي استخـدم الامـر : ↶**\n `.اضف فار الريبو` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "اسمي التلقائي" or input_str == "الاسم التلقاائي":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "AUTONAME"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار الاسـم التلقائي غيـر موجـود ❌**\n**⎉╎لـ اضـافته بالـرد ع الاسم استخـدم الامـر : ↶**\n `.اضف فار اسمي التلقائي` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
     elif input_str == "صورة الحماية" or input_str == "صوره الحمايه" or input_str == "صورة الحمايه" or input_str == "صوره الحماية":
         variable = gvarstatus("pmpermit_pic")
         if variable is None:
@@ -1114,52 +635,10 @@ async def custom_zed(event):
         else:
             await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
 
-    elif input_str == "زخرفة الوقتي" or input_str == "زخرفه الوقتي":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "ZI_FN"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار زخرفـة الاسـم الوقتي غيـر موجـود ❌**\n**⎉╎لـ اضـافته فقـط استخـدم الامـر : ↶**\n `.الوقتي 1` الـى `.الوقتي 14` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "رسائل الحماية" or input_str == "رسائل الحمايه" or input_str == "رسائل الخاص" or input_str == "رسائل حماية الخاص" or input_str == "عدد التحذيرات":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = Config.MAX_FLOOD_IN_PMS
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار رسـائل الحمايـة غيـر موجـود ❌**\n**⎉╎لـ اضـافته فقـط استخـدم الامـر : ↶**\n `.اضف فار رسائل الحماية` بالـرد ع عـدد فقـط \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
     elif input_str == "زخرفة الوقتية" or input_str == "زخرفه الوقتيه" or input_str == "زخرفة الوقتيه" or input_str == "زخرفه الوقتية":
         variable = gvarstatus("DEFAULT_PIC")
         if variable is None:
             await zed.edit("**⎉╎فـار زخرفـة الصـورة الوقتيـة غيـر موجـود ❌**\n**⎉╎لـ اضـافته فقـط استخـدم الامـر : ↶**\n `.وقتي 1` الـى `.وقتي 17` \n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
-    elif input_str == "الوقت" or input_str == "الساعه" or input_str == "المنطقه الزمنيه":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "TZ"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار المنطقـه الزمنيـه غيـر موجـود ❌**\n**⎉╎لـ اضـافته فقـط استخـدم الامـر : ↶**\n `.وقت` واسـم الدولـة \n\n**⎉╎قنـاة السـورس : @Mido**")
         else:
             await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
 
@@ -1226,20 +705,6 @@ async def custom_zed(event):
         else:
             await zed.edit("**⎉╎المتغيـر {} موجـود ☑️**\n**⎉╎قيمـة المتغيـر : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
 
-    elif input_str == "توكن المكافح" or input_str == "كود المكافح" or input_str == "مكافح التخريب" or input_str == "مكافح التفليش":
-        if Config.HEROKU_API_KEY is None:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ")
-        if Config.HEROKU_APP_NAME is not None:
-            app = Heroku.app(Config.HEROKU_APP_NAME)
-        else:
-            return await ed(event, "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.")
-        heroku_var = app.config()
-        variable = "SPAMWATCH_API"
-        if variable not in heroku_var:
-            await zed.edit("**⎉╎فـار توكـن المكـافح غيـر موجـود ❌**\n\n**⎉╎قنـاة السـورس : @Mido**")
-        else:
-            await zed.edit("**⎉╎الفـار {} موجـود ☑️**\n**⎉╎قيمـة الفـار : ↶**\n `{}` \n\n**⎉╎قنـاة السـورس : @Mido**".format(input_str, variable))
-
     elif input_str == "اشتراك خاص" or input_str == "اشتراك الخاص" or input_str == "قناة الاشتراك" or input_str == "الاشتراك":
         variable = gvarstatus("Custom_Pm_Channel")
         if gvarstatus("Custom_Pm_Channel") is None:
@@ -1277,18 +742,6 @@ async def custom_zed(event):
 # Copyright (C) 2022 Mido . All Rights Reserved
 @zedub.zed_cmd(pattern=r"وقت(?:\s|$)([\s\S]*)")
 async def variable(event):
-    if Config.HEROKU_API_KEY is None:
-        return await ed(
-            event,
-            "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_API_KEY` اذا كنت لاتعلم اين يوجد فقط اذهب الى حسابك في هيروكو ثم الى الاعدادات ستجده بالاسفل انسخه ودخله في الفار. ",
-        )
-    if Config.HEROKU_APP_NAME is not None:
-        app = Heroku.app(Config.HEROKU_APP_NAME)
-    else:
-        return await ed(
-            event,
-            "⎉╎اضبط Var المطلوب في Heroku على وظيفة هذا بشكل طبيعي `HEROKU_APP_NAME` اسم التطبيق اذا كنت لاتعلم.",
-        )
     input_str = event.text[5:]
     viraq = "Asia/Baghdad"
     vmsr = "Africa/Cairo"
@@ -1297,65 +750,71 @@ async def variable(event):
     valgiers = "Africa/Algiers"
     vmoroco = "Africa/Casablanca"
     viran = "Asia/Tehran"
-    heroku_var = app.config()
     zed = await edit_or_reply(event, "**⎉╎جـاري أعـداد المنطقـه الزمنيـه لـ Mido 🌐...**")
     # All Rights Reserved for "Mido" "Mido الهيبـه"
     if input_str == "العراق" or input_str == "اليمن" or input_str == "سوريا" or input_str == "السعودية" or input_str == "لبنان" or input_str == "الاردن":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}` \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = viraq
+        write_env_file({"TZ": viraq})
+        restart_process()
     elif input_str == "مصر" or input_str == "ليبيا" or input_str == "القاهرة":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = vmsr
+        write_env_file({"TZ": vmsr})
+        restart_process()
     elif input_str == "دبي" or input_str == "الامارات" or input_str == "عمان" or input_str == "مسقط":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = vdubai
+        write_env_file({"TZ": vdubai})
+        restart_process()
     elif input_str == "تركيا" or input_str == "اسطنبول" or input_str == "انقرة":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = vturk
+        write_env_file({"TZ": vturk})
+        restart_process()
     elif input_str == "تونس" or input_str == "الجزائر":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = valgiers
+        write_env_file({"TZ": valgiers})
+        restart_process()
     elif input_str == "المغرب" or input_str == "موريتانيا" or input_str == "الدار البيضاء":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = vmoroco        
+        write_env_file({"TZ": vmoroco})
+        restart_process()        
     elif input_str == "ايران" or input_str == "طهران":
         variable = "TZ"
         await asyncio.sleep(1.5)
-        if variable in heroku_var:
+        if read_env_file().get("TZ"):
             await zed.edit("**⎉╎تم تغييـر المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المتغير : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
         else:
             await zed.edit("**⎉╎تم اضـافـة المنطقـه الزمنيـه .. بنجـاح ☑️**\n**⎉╎المضـاف اليـه : ↶**\n دولـة `{}`  \n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido يستغـرق الامر 2-1 دقيقـه ▬▭ ...**".format(input_str))
-        heroku_var[variable] = viran
+        write_env_file({"TZ": viran})
+        restart_process()
 
 
 # Copyright (C) 2022 Mido . All Rights Reserved

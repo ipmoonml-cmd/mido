@@ -1,6 +1,7 @@
 import os
 import re
 import urllib.request
+from ..utils.http import aget
 from collections import defaultdict
 
 import ujson
@@ -35,11 +36,8 @@ name_dl = (
 async def yt_search(zed):
     try:
         zed = urllib.parse.quote(zed)
-        html = urllib.request.urlopen(
-            f"https://www.youtube.com/results?search_query={zed}"
-        )
-
-        user_data = re.findall(r"watch\?v=(\S{11})", html.read().decode())
+        resp = await aget(f"https://www.youtube.com/results?search_query={zed}")
+        user_data = re.findall(r"watch\?v=(\S{11})", resp.text)
         video_link = []
         k = 0
         for i in user_data:

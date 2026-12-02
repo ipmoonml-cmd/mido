@@ -48,8 +48,6 @@ KNOWN_KEYS: Tuple[str, ...] = (
     "STRING_SESSION",
     "PRIVATE_GROUP_BOT_API_ID",
     "PM_LOGGER_GROUP_ID",
-    "HEROKU_API_KEY",
-    "HEROKU_APP_NAME",
     "COMMAND_HAND_LER",
     "SUDO_COMMAND_HAND_LER",
     "TZ",
@@ -233,4 +231,4 @@ def describe_sensitive_files(root: Optional[Path] = None) -> List[Tuple[str, str
 
 
 def iter_secret_keys() -> Iterable[str]:
-    return ("API_HASH", "TG_BOT_TOKEN", "STRING_SESSION", "HEROKU_API_KEY")
+    return ("API_HASH", "TG_BOT_TOKEN", "STRING_SESSION")

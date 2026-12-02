@@ -3,7 +3,7 @@ import os
 import random
 from typing import Optional
 
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 from PIL import Image, ImageOps
 
 from ...core.logger import logging
@@ -17,7 +17,7 @@ async def vid_to_gif(inputfile, outputfile, speed=None, starttime=None, endtime=
     try:
         clip = VideoFileClip(inputfile)
         if starttime is not None and endtime is not None:
-            clip = clip.subclip(int(starttime), int(endtime))
+            clip = clip.subclipped(int(starttime), int(endtime))
         if speed is not None:
             clip = clip.speedx(float(speed))
         clip.write_gif(outputfile, logger=None)
@@ -67,7 +67,7 @@ async def ud_frames(image, w, h, outframes, flip=False):
 
 
 async def spin_frames(image, w, h, outframes):
-    image.thumbnail((512, 512), Image.ANTIALIAS)
+    image.thumbnail((512, 512), Image.Resampling.LANCZOS)
     img = Image.new("RGB", (512, 512), "black")
     img.paste(image, ((512 - w) // 2, (512 - h) // 2))
     image = img

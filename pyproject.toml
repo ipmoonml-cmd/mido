@@ -15,19 +15,8 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Mido" }]
 
-dependencies = [
-    "telethon>=1.45.0",
-    "sqlalchemy>=2.0",
-    "aiohttp>=3.9",
-    "motor>=3.3",
-    "requests>=2.31",
-    "python-dotenv>=1.0",
-    "emoji>=2.0",
-    "pillow>=10.0",
-    "yt-dlp>=2024.1.1",
-    "beautifulsoup4>=4.12",
-    "lxml>=5.0",
-]
+# dependencies live only in requirements.txt (pinned) — see
+# requirements-nodeps.txt for the two --no-deps packages.
 
 # ── code style ────────────────────────────────────────────────────────────────
 [tool.ruff]

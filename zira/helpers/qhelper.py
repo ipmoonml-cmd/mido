@@ -431,11 +431,7 @@ async def no_photo(tot):
 
 async def emoji_fetch(emoji):
     emojis = json.loads(
-        urllib.request.urlopen(
-            "https://github.com/erenmetesar/modules-repo/raw/master/emojis.txt"
-        )
-        .read()
-        .decode()
+        (await aget("https://github.com/erenmetesar/modules-repo/raw/master/emojis.txt")).text
     )
     if emoji in emojis:
         img = emojis[emoji]

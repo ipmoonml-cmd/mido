@@ -3,8 +3,7 @@ import os
 import enum
 from enum import Enum
 
-from requests.exceptions import MissingSchema
-from requests.models import PreparedRequest
+from urllib.parse import urlparse
 from ..utils import runcmd
 from yt_dlp import YoutubeDL
 
@@ -20,12 +19,10 @@ yt_regex = re.compile(yt_regex_str)
 
 
 def check_url(url):
-    prepared_request = PreparedRequest()
-    try:
-        prepared_request.prepare_url(url, None)
-        return prepared_request.url
-    except MissingSchema:
+    parsed = urlparse(url)
+    if not parsed.scheme or not parsed.netloc:
         return False
+    return url
 
 
 async def get_yt_stream_link(url, audio_only=False):

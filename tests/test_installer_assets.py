@@ -169,11 +169,12 @@ class TestSecretHandling:
 
 
 class TestRequirementsSplit:
-    def test_googletrans_is_installed_without_dependencies(self):
+    def test_deep_translator_is_in_main_requirements(self):
         main = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         no_deps = (ROOT / "requirements-nodeps.txt").read_text(encoding="utf-8")
-        assert "googletrans==4.0.0rc1" not in main
-        assert "googletrans==4.0.0rc1" in no_deps
+        assert "deep-translator==1.11.4" in main
+        assert "googletrans==" not in main
+        assert "googletrans==" not in no_deps
 
     def test_installer_and_ci_install_both_files(self):
         ps1 = PS1.read_text(encoding="utf-8")
@@ -215,7 +216,7 @@ class TestEnvExample:
             if not stripped or stripped.startswith("#") or "=" not in stripped:
                 continue
             key, _, value = stripped.partition("=")
-            if key in ("API_HASH", "TG_BOT_TOKEN", "STRING_SESSION", "HEROKU_API_KEY"):
+            if key in ("API_HASH", "TG_BOT_TOKEN", "STRING_SESSION"):
                 assert value == "", f"{key} must stay empty in the example"
 
 

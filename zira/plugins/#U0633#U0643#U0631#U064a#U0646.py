@@ -8,7 +8,6 @@ import io
 import traceback
 from datetime import datetime
 
-from selenium import webdriver
 from validators.url import url
 
 from . import zedub
@@ -32,57 +31,27 @@ plugin_category = "العروض"
 )
 async def _(event):
     "لـ اخذ لقطـة شاشـه لـ المواقـع"
-    if Config.CHROME_BIN is None:
-        return await edit_or_reply(
-            event, "Need to install Google Chrome. Module Stopping."
-        )
     zzevent = await edit_or_reply(event, "**- جـارِ اخـذ لقطـة شاشـه للصفحـه...**")
     start = datetime.now()
     try:
-        chrome_options = webdriver.ChromeOptions()
-        chrome_options.add_argument("--ignore-certificate-errors")
-        chrome_options.add_argument("--test-type")
-        chrome_options.add_argument("--headless")
-        # https://stackoverflow.com/a/53073789/4723940
-        chrome_options.add_argument("--no-sandbox")
-        chrome_options.add_argument("--disable-dev-shm-usage")
-        chrome_options.binary_location = Config.CHROME_BIN
-        await event.edit("**- جـارِ الاتصـال بجـوجل كـروم ...**")
-        driver = webdriver.Chrome(chrome_options=chrome_options)
         cmd = event.pattern_match.group(1)
         input_str = event.pattern_match.group(2)
-        inputstr = input_str
         rmsg = await event.get_reply_message()
-        if not inputstr and rmsg:
-            inputstr = rmsg.text
-        if not inputstr and not rmsg:
+        if not input_str and rmsg:
+            input_str = rmsg.text
+        if not input_str:
             return await zzevent.edit("**- قـم بادخــال رابـط مع الامـر او بالــرد ع رابـط ...**")
         if cmd == "سكرين":
-            caturl = url(inputstr)
-            if not inputstr:
-                return await zzevent.edit("**- قـم بادخــال رابـط مع الامـر او بالــرد ع رابـط ...**")
-            if not caturl:
-                inputstr = f"http://{input_str}"
-                caturl = url(inputstr)
-            if not caturl:
+            if not url(input_str):
+                input_str = f"http://{input_str}"
+            if not url(input_str):
                 return await zzevent.edit("**- عـذراً .. الرابـط المدخـل ليس رابـط مدعـوم ؟!**")
-        if cmd == "ss":
-            inputstr = f"https://www.google.com/search?q={input_str}"
-        driver.get(inputstr)
-        await zzevent.edit("**- جـارِ رفـع لقطـة شاشـه للصفحـه...**")
-        height = driver.execute_script(
-            "return Math.max(document.body.scrollHeight, document.body.offsetHeight, document.documentElement.clientHeight, document.documentElement.scrollHeight, document.documentElement.offsetHeight);"
-        )
-        width = driver.execute_script(
-            "return Math.max(document.body.scrollWidth, document.body.offsetWidth, document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.offsetWidth);"
-        )
-        driver.set_window_size(width + 100, height + 100)
-        # Add some pixels on top of the calculated dimensions
-        # for good measure to make the scroll bars disappear
-        im_png = driver.get_screenshot_as_png()
-        # saves screenshot of entire page
-        await zzevent.edit("**- تم إغـلاق جوجـل كـروم ✓**")
-        driver.close()
+        else:
+            input_str = f"https://www.google.com/search?q={input_str}"
+        resp = await aget(f"https://image.thum.io/get/width/1200/{input_str}")
+        if resp.status_code != 200:
+            return await zzevent.edit("**- فشل اخذ لقطة الشاشة، جرّب تاني**")
+        im_png = resp.content
         message_id = await reply_id(event)
         end = datetime.now()
         ms = (end - start).seconds

@@ -45,7 +45,7 @@ async def currency(event):
     if Config.CURRENCY_API is None:
         return await edit_delete(
             event,
-            "__You haven't set the api value. Set Api var __`CURRENCY_API` __in heroku get value from https://free.currencyconverterapi.com__.",
+            "__You haven't set the api value. Set Api var __`CURRENCY_API` __in .env — get value from https://free.currencyconverterapi.com__.",
             link_preview=False,
             time=10,
         )
@@ -308,70 +308,26 @@ async def spy(event):
     if not inpt:
         return await edit_delete(event, "**Give an ip address to lookup...**", 20)
     check = "" if inpt == "mine" else inpt
-    API = Config.IPDATA_API
-    if API is None:
-        return await edit_delete(
-            event,
-            "**Get an API key from [Ipdata](https://dashboard.ipdata.co/sign-up.html) & set that in heroku var `IPDATA_API`**",
-            80,
-        )
-    url = await aget(f"https://api.ipdata.co/{check}?api-key={API}")
-    r = url.json()
-    try:
-        return await edit_delete(event, f"**{r['message']}**", 60)
-    except KeyError:
-        await edit_or_reply(event, "🔍 **Searching...**")
-    ip = r["ip"]
-    city = r["city"]
-    postal = r["postal"]
-    region = r["region"]
-    latitude = r["latitude"]
-    carrier = r["asn"]["name"]
-    longitude = r["longitude"]
-    country = r["country_name"]
-    carriel = r["asn"]["domain"]
-    region_code = r["region_code"]
-    continent = r["continent_name"]
-    time_z = r["time_zone"]["abbr"]
-    currcode = r["currency"]["code"]
-    calling_code = r["calling_code"]
-    country_code = r["country_code"]
-    currency = r["currency"]["name"]
-    curnative = r["currency"]["native"]
-    lang1 = r["languages"][0]["name"]
-    time_zone = r["time_zone"]["name"]
-    emoji_flag = r["emoji_flag"]
-    continent_code = r["continent_code"]
-    native = r["languages"][0]["native"]
-    current_time = r["time_zone"]["current_time"]
-
-    symbol = "₹" if country == "India" else curnative
-    language1 = (
-        f"<code>{lang1}</code>"
-        if lang1 == native
-        else f"<code>{lang1}</code> [<code>{native}</code>]"
+    resp = await aget(
+        "http://ip-api.com/json/"
+        f"{check}?fields=status,message,query,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as"
     )
-
-    try:
-        lang2 = f', <code>{r["languages"][1]["name"]}</code>'
-    except IndexError:
-        lang2 = ""
-
-    string = f"✘ <b>Lookup For Ip : {ip}</b> {emoji_flag}\n\n\
-    <b>• City Name :</b>  <code>{city}</code>\n\
-    <b>• Region Name :</b>  <code>{region}</code> [<code>{region_code}</code>]\n\
-    <b>• Country Name :</b>  <code>{country}</code> [<code>{country_code}</code>]\n\
-    <b>• Continent Name :</b>  <code>{continent}</code> [<code>{continent_code}</code>]\n\
-    <b>• View on Map :  <a href = https://www.google.com/maps/search/?api=1&query={latitude}%2C{longitude}>Google Map</a></b>\n\
-    <b>• Postal Code :</b> <code>{postal}</code>\n\
-    <b>• Caller Code :</b>  <code>+{calling_code}</code>\n\
-    <b>• Carrier Detail :  <a href = https://www.{carriel}>{' '.join(carrier.split()[:2])}</a></b>\n\
-    <b>• Language :</b>  {language1} {lang2}\n\
-    <b>• Currency :</b>  <code>{currency}</code> [<code>{symbol}{currcode}</code>]\n\
-    <b>• Time Zone :</b> <code>{time_zone}</code> [<code>{time_z}</code>]\n\
-    <b>• Time :</b> <code>{current_time[11:16]}</code>\n\
-    <b>• Date :</b> <code>{current_time[:10]}</code>\n\
-    <b>• Time Offset :</b> <code>{current_time[-6:]}</code>"
+    r = resp.json()
+    if r.get("status") != "success":
+        return await edit_delete(event, f"**{r.get('message', 'Lookup failed')}**", 60)
+    await edit_or_reply(event, "🔍 **Searching...**")
+    string = (
+        f"✘ <b>Lookup For Ip : {r.get('query')}</b>\n\n"
+        f"<b>• City Name :</b>  <code>{r.get('city')}</code>\n"
+        f"<b>• Region Name :</b>  <code>{r.get('regionName')}</code>\n"
+        f"<b>• Country Name :</b>  <code>{r.get('country')}</code> [<code>{r.get('countryCode')}</code>]\n"
+        f"<b>• View on Map :  <a href = https://www.google.com/maps/search/?api=1&query={r.get('lat')}%2C{r.get('lon')}>Google Map</a></b>\n"
+        f"<b>• Postal Code :</b> <code>{r.get('zip')}</code>\n"
+        f"<b>• ISP :</b> <code>{r.get('isp')}</code>\n"
+        f"<b>• Organization :</b> <code>{r.get('org')}</code>\n"
+        f"<b>• AS :</b> <code>{r.get('as')}</code>\n"
+        f"<b>• Time Zone :</b> <code>{r.get('timezone')}</code>"
+    )
     await edit_or_reply(event, string, parse_mode="html")
 
 

@@ -27,7 +27,7 @@ if len(sys.argv) > 1 and sys.argv[1] in CLI_COMMANDS:
 
 import asyncio  # noqa: E402
 import zira  # noqa: E402
-from zira import BOTLOG_CHATID, HEROKU_APP, PM_LOGGER_GROUP_ID  # noqa: E402
+from zira import BOTLOG_CHATID, PM_LOGGER_GROUP_ID  # noqa: E402
 from telethon import functions  # noqa: E402
 from .Config import Config  # noqa: E402
 from .core.logger import logging  # noqa: E402
@@ -123,8 +123,7 @@ try:
     if len(sys.argv) not in (1, 3, 4):
         zedub.disconnect()
     elif not Catcheck.sucess:
-        if HEROKU_APP is not None:
-            HEROKU_APP.restart()
+        zedub.disconnect()
     else:
         try:
             zedub.run_until_disconnected()

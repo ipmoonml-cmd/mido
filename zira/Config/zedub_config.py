@@ -10,7 +10,7 @@ if str(ROOT) not in os.sys.path:
 
 # `.env` must work even when there is no local `config.py` (fresh clone,
 # Windows install, …).  `override=False` keeps real environment variables
-# (Heroku / systemd / the installer) authoritative.
+# (systemd / the installer) authoritative.
 try:
     from dotenv import load_dotenv
 

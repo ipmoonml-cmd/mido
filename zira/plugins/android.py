@@ -1,7 +1,7 @@
 import json
 
 from bs4 import BeautifulSoup
-from requests import get
+from zira.helpers.utils.http import aget
 
 from . import zedub
 
@@ -29,7 +29,7 @@ async def kakashi(event):
 
     releases = "**Latest Magisk Releases**\n\n"
     for name, release_url in magisk_dict.items():
-        data = get(release_url).json()
+        data = (await aget(release_url)).json()
         releases += (
             f'{name}: [APK v{data["magisk"]["version"]}]({data["magisk"]["link"]}) | '
             f'[Changelog]({data["magisk"]["note"]})\n'
@@ -56,10 +56,10 @@ async def device_info(event):
         else:
             return await edit_delete(event, "`Usage: .device <codename> / <model>`")
     data = json.loads(
-        get(
+        (await aget(
             "https://raw.githubusercontent.com/androidtrackers/"
             "certified-android-devices/master/by_device.json"
-        ).text
+        )).text
     )
     if results := data.get(codename):
         reply = f"**Search results for `{codename}` :**\n\n"
@@ -97,10 +97,10 @@ async def codename_info(event):
         return await edit_delete(event, "`Usage: .codename <brand> <device>`")
 
     data = json.loads(
-        get(
+        (await aget(
             "https://raw.githubusercontent.com/androidtrackers/"
             "certified-android-devices/master/by_brand.json"
-        ).text
+        )).text
     )
     devices_lower = {k.lower(): v for k, v in data.items()}
     devices = devices_lower.get(brand)
@@ -144,7 +144,7 @@ async def twrp(event):
         device = textx.text.split(" ")[0]
     else:
         return await edit_delete(event, "`Usage: .twrp <codename>`")
-    url = get(f"https://dl.twrp.me/{device}/")
+    url = await aget(f"https://dl.twrp.me/{device}/")
     if url.status_code == 404:
         reply = f"`Couldn't find twrp downloads for {device}!`\n"
         return await edit_delete(event, reply)

@@ -7,8 +7,6 @@ from datetime import datetime
 
 from bs4 import BeautifulSoup
 from PIL import Image
-from search_engine_parser import BingSearch, GoogleSearch, YahooSearch
-from search_engine_parser.core.exceptions import NoResultsOrTrafficError
 
 from . import BOTLOG, BOTLOG_CHATID, Convert, zedub
 
@@ -27,7 +25,8 @@ plugin_category = "البحث"
 
 async def ParseSauce(googleurl):
     """Parse/Scrape the HTML code for the info we want."""
-    source = opener.open(googleurl).read()
+    resp = await aget(googleurl, headers={"User-Agent": useragent})
+    source = resp.text
     soup = BeautifulSoup(source, "html.parser")
     results = {"similar_images": "", "best_guess": ""}
     with contextlib.suppress(Exception):
@@ -42,8 +41,9 @@ async def ParseSauce(googleurl):
 
 
 async def scam(results, lim):
-    single = opener.open(results["similar_images"]).read()
-    decoded = single.decode("utf-8")
+    resp = await aget(results["similar_images"], headers={"User-Agent": useragent})
+    single = resp.text
+    decoded = single
     imglinks = []
     counter = 0
     pattern = r"^,\[\"(.*[.png|.jpg|.jpeg])\",[0-9]+,[0-9]+\]$"
@@ -99,33 +99,28 @@ async def gsearch(q_event):
             lim = 5
     except IndexError:
         lim = 5
-    #     smatch = urllib.parse.quote_plus(match)
-    smatch = match.replace(" ", "+")
-    search_args = str(smatch), page
-    gsearch = GoogleSearch()
-    bsearch = BingSearch()
-    ysearch = YahooSearch()
+    smatch = urllib.parse.quote_plus(match)
+    offset = (int(page) - 1) * 30 if str(page).isdigit() else 0
     try:
-        gresults = await gsearch.async_search(*search_args)
-    except NoResultsOrTrafficError:
-        try:
-            gresults = await bsearch.async_search(*search_args)
-        except NoResultsOrTrafficError:
-            try:
-                gresults = await ysearch.async_search(*search_args)
-            except Exception as e:
-                return await edit_delete(zedevent, f"**- خطـأ :**\n`{e}`", time=10)
+        resp = await aget(
+            f"https://html.duckduckgo.com/html/?q={smatch}&s={offset}",
+            headers={"User-Agent": useragent},
+        )
+        soup = BeautifulSoup(resp.text, "html.parser")
+        results = []
+        for res in soup.select(".result"):
+            a = res.select_one(".result__a")
+            sn = res.select_one(".result__snippet")
+            if a and a.get("href"):
+                results.append((a.get_text(strip=True), a["href"],
+                                sn.get_text(strip=True) if sn else ""))
+    except Exception as e:
+        return await edit_delete(zedevent, f"**- خطـأ :**\n`{e}`", time=10)
     msg = ""
-    for i in range(lim):
-        if i > len(gresults["links"]):
-            break
-        try:
-            title = gresults["titles"][i]
-            link = gresults["links"][i]
-            desc = gresults["descriptions"][i]
-            msg += f"👉[{title}]({link})\n`{desc}`\n\n"
-        except IndexError:
-            break
+    for title, link, desc in results[:lim]:
+        msg += f"👉[{title}]({link})\n`{desc}`\n\n"
+    if not msg:
+        return await edit_delete(zedevent, "**- مفيش نتائج للكلمة دي**", time=10)
     await edit_or_reply(
         zedevent,
         "**- بحث جوجــل :**\n`" + match + "`\n\n**- النتائـج :**\n" + msg,

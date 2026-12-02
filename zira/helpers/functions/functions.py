@@ -5,17 +5,11 @@ from random import choice
 from textwrap import wrap
 from uuid import uuid4
 
-from googletrans import Translator
+from deep_translator import GoogleTranslator
 from PIL import Image, ImageOps
 from telethon import functions, types
 
 from ..utils.extdl import install_pip
-
-try:
-    from imdb import IMDb
-except ModuleNotFoundError:
-    install_pip("IMDbPY")
-    from imdb import IMDb
 
 from html_telegraph_poster import TelegraphPoster
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
@@ -29,11 +23,6 @@ from ..resources.states import states
 from zira.helpers.utils.http import aget, apost
 
 LOGS = logging.getLogger(__name__)
-try:
-    imdb = IMDb()
-except Exception:
-    imdb = None  # cinemagoer s3 needs a local db; movie search plugin will be unavailable
-
 mov_titles = [
     "long imdb title",
     "long imdb canonical title",
@@ -238,17 +227,35 @@ async def unzip(downloaded_file_name):
     return f"{downloaded_file_name}.gif"
 
 
-# https://github.com/ssut/py-googletrans/issues/234#issuecomment-722379788
+# deep-translator replaced googletrans in Dec 2026: googletrans 4.0.0rc1 cannot
+# even be imported with the modern httpcore 1.x the rest of the stack installs
+# (httpcore.SyncHTTPTransport was removed), and 4.0.2 made translate() a
+# coroutine. deep-translator keeps a synchronous translate() and installs
+# normally from requirements.txt, so no pin games are needed.
+
+
+class _Translated:
+    """Minimal stand-in for googletrans' Translated object — only what the
+    scanner plugin uses: .text, .src, .dest."""
+
+    def __init__(self, text, src, dest):
+        self.text = text
+        self.src = src
+        self.dest = dest
+
+
 async def getTranslate(text, **kwargs):
-    translator = Translator()
-    result = None
-    for _ in range(10):
+    dest = kwargs.get("dest", "en")
+    src = kwargs.get("src", "auto")
+    last_error = None
+    for _ in range(3):
         try:
-            result = translator.translate(text, **kwargs)
-        except Exception:
-            translator = Translator()
-            await asyncio.sleep(0.1)
-    return result
+            translated = GoogleTranslator(source=src, target=dest).translate(text)
+            return _Translated(translated, src, dest)
+        except Exception as e:  # Google throttles the free endpoint sometimes
+            last_error = e
+            await asyncio.sleep(1)
+    raise last_error
 
 
 def reddit_thumb_link(preview, thumb=None):
@@ -274,7 +281,7 @@ def ellipse_create(filename, size, border):
     mask = Image.new("L", drawsize, 0)
     draw = ImageDraw.Draw(mask)
     draw.ellipse((0, 0) + drawsize, fill=255, outline="green", width=int(border))
-    mask = mask.resize(img.size, Image.ANTIALIAS)
+    mask = mask.resize(img.size, Image.Resampling.LANCZOS)
     img.putalpha(mask)
     return img, mask
 

@@ -171,17 +171,3 @@ async def linkapk(event):
         await event.client.send_message(event.chat_id, f"**- قم بالضغـط ع اول رابـط يبـدأ ب /preview\n- ثم ارسـل .تطبيق بالـرد ع الرابـط**\n\n{response.message}")
         await zed.delete()
 
-#الملـف كتابـة Mido الهيبـه ⤶ @M_O_EG خاص بسـورس ⤶ Mido
-#الملف متعوب عليه So تخمط وماتذكـر المصـدر == اهينـك
-#ها خماط رمضان وتخمط hhhhhhh
-@zedub.zed_cmd(pattern=r"فلم ([\s\S]*)")
-async def zed(event):
-    if event.fwd_from:
-        return
-    zedr = event.pattern_match.group(1)
-    zelzal = "@TGFilmBot"
-    if event.reply_to_msg_id:
-        await event.get_reply_message()
-    tap = await bot.inline_query(zelzal, zedr)
-    await tap[0].click(event.chat_id)
-    await event.delete()

@@ -17,7 +17,6 @@ import html
 import shutil
 import os
 import base64
-from requests import get
 
 from telethon.tl.functions.messages import ImportChatInviteRequest as Get
 from telethon.tl.types import MessageEntityMentionName

@@ -57,9 +57,11 @@ def test_conflicting_packages_live_in_the_no_deps_file():
 
     main = names(REQUIREMENTS)
     no_deps = names(NO_DEPS)
-    for package in ("googletrans", "search-engine-parser"):
-        assert package not in main, f"{package} must not be in requirements.txt"
-        assert package in no_deps, f"{package} must be in requirements-nodeps.txt"
+    # Dec 2026: the --no-deps split is gone — googletrans (the only package
+    # that needed it) was replaced by deep-translator, which installs normally.
+    # The nodeps file stays as documentation, with no active pins.
+    assert no_deps == [], "requirements-nodeps.txt must have no active pins"
+    assert "deep-translator" in main
 
 
 def test_linux_only_packages_are_marked():
@@ -79,24 +81,25 @@ def test_lock_file_has_no_uninstallable_file_entries():
         assert "==" in line, line
 
 
-def test_no_deps_modules_are_importable_and_keep_the_expected_api():
-    """The --no-deps install must produce the API the plugins were written for."""
-    googletrans = pytest.importorskip("googletrans")
+def test_translation_module_is_importable_and_sync():
+    """Translation moved to deep-translator in Dec 2026 (googletrans 4.0.0rc1
+    cannot be imported with the modern httpcore 1.x). The plugins call
+    translate() synchronously (zira/helpers/functions/functions.py)."""
     import inspect
 
-    from googletrans import LANGUAGES, Translator
+    pytest.importorskip("deep_translator")
+    from deep_translator import GoogleTranslator
 
-    assert len(LANGUAGES) > 100
-    # the plugins call translate() synchronously (zira/helpers/functions/functions.py)
-    assert inspect.iscoroutinefunction(Translator.translate) is False, (
-        "googletrans must stay on the synchronous 4.0.0rc1 API"
+    langs = GoogleTranslator(source="auto", target="en").get_supported_languages(
+        as_dict=True
     )
+    assert len(langs) > 100
+    assert inspect.iscoroutinefunction(GoogleTranslator.translate) is False
 
-    search_engine_parser = pytest.importorskip("search_engine_parser")
+    # search-engine-parser is gone (web search moved to DuckDuckGo in
+    # zira/plugins/جوجل.py); only check bs4 + modern lxml still parse.
     from bs4 import BeautifulSoup
-    from search_engine_parser.core.engines.google import Search
 
-    engine = Search()
-    html = '<div class="Gx5Zad fP1Qef xpd EtOod pkphOe"><a href="https://example.test"><h3>t</h3></a></div>'
+    html = '<div class="result"><a class="result__a" href="https://example.test">t</a></div>'
     soup = BeautifulSoup(html, "lxml")  # bs4 + modern lxml (>=6)
-    assert len(engine.parse_soup(soup)) == 1
+    assert soup.select_one(".result__a")["href"] == "https://example.test"

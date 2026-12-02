@@ -394,10 +394,8 @@ async def kang(args):  # sourcery no-metrics
             image = await resize_photo(photo)
             stfile.name = "sticker.png"
             image.save(stfile, "PNG")
-        response = urllib.request.urlopen(
-            urllib.request.Request(f"http://t.me/addstickers/{packname}")
-        )
-        htmlstr = response.read().decode("utf8").split("\n")
+        resp = await aget(f"http://t.me/addstickers/{packname}")
+        htmlstr = resp.text.split("\n")
         if (
             "  A <strong>Telegram</strong> user has created the <strong>Sticker&nbsp;Set</strong>."
             not in htmlstr
@@ -600,10 +598,8 @@ async def pack_kang(event):
                 image = await resize_photo(photo)
                 stfile.name = "sticker.png"
                 image.save(stfile, "PNG")
-            response = urllib.request.urlopen(
-                urllib.request.Request(f"http://t.me/addstickers/{packname}")
-            )
-            htmlstr = response.read().decode("utf8").split("\n")
+            resp = await aget(f"http://t.me/addstickers/{packname}")
+            htmlstr = resp.text.split("\n")
             if (
                 "  A <strong>Telegram</strong> user has created the <strong>Sticker&nbsp;Set</strong>."
                 in htmlstr
@@ -679,10 +675,8 @@ async def pussycat(args):
         await edit_delete(args, "**- عـذراً .. لايمكننـي تحويـل هـذا الملـف ؟!**")
         return
     packname = f"Cat_{userid}_temp_pack"
-    response = urllib.request.urlopen(
-        urllib.request.Request(f"http://t.me/addstickers/{packname}")
-    )
-    htmlstr = response.read().decode("utf8").split("\n")
+    resp = await aget(f"http://t.me/addstickers/{packname}")
+    htmlstr = resp.text.split("\n")
     if (
         "  A <strong>Telegram</strong> user has created the <strong>Sticker&nbsp;Set</strong>."
         not in htmlstr

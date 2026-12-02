@@ -36,7 +36,7 @@ class Config(object):
     # Get the values for following 2 from my.telegram.org
     APP_ID = _int_env("APP_ID", 6)
     API_HASH = os.environ.get("API_HASH") or None
-    # Datbase url heroku sets it automatically else get this from elephantsql
+    # Database URL — set it in .env
     DB_URI = os.environ.get("DATABASE_URL", None)
     # Get this value by running python3 stringsetup.py or https://repl.it/@zedthonn/stringsession
     STRING_SESSION = os.environ.get("STRING_SESSION", None)
@@ -79,10 +79,6 @@ class Config(object):
     FBAN_GROUP_ID = int(os.environ.get("FBAN_GROUP_ID") or 0)
     # set this value with channel id of private channel use full for .frwd cmd
     PRIVATE_CHANNEL_BOT_API_ID = int(os.environ.get("PRIVATE_CHANNEL_BOT_API_ID") or 0)
-    # for heroku plugin you can get this value from https://dashboard.heroku.com/account
-    HEROKU_API_KEY = os.environ.get("HEROKU_API_KEY", None)
-    # set this with same app name you given for heroku
-    HEROKU_APP_NAME = os.environ.get("HEROKU_APP_NAME", None)
     # Owner id to show profile link of given id as owner
     OWNER_ID = int(os.environ.get("OWNER_ID") or 0)
     # رسائل تحذيرات الحماية
@@ -123,7 +119,7 @@ class Config(object):
         "THUMB_IMAGE", "https://telegra.ph/file/c91c09fb188f0f281e628.jpg"
     )
     # specify NO_LOAD with plugin names for not loading in userbot
-    # (comma or space separated, e.g. NO_LOAD=vcplayer,heroku)
+    # (comma or space separated, e.g. NO_LOAD=vcplayer)
     NO_LOAD = [
         name.strip()
         for name in str(os.environ.get("NO_LOAD", "")).replace(",", " ").split()
@@ -153,7 +149,6 @@ class Config(object):
     IBM_WATSON_CRED_URL = os.environ.get("IBM_WATSON_CRED_URL", None)
     IBM_WATSON_CRED_PASSWORD = os.environ.get("IBM_WATSON_CRED_PASSWORD", None)
     # Get free api from https://dashboard.ipdata.co/sign-up.html
-    IPDATA_API = os.environ.get("IPDATA_API", None)
     # Get a Free API Key from OCR.Space
     OCR_SPACE_API_KEY = os.environ.get("OCR_SPACE_API_KEY", None)
     # Genius lyrics get this value from https://genius.com/developers both has
@@ -170,8 +165,6 @@ class Config(object):
     G_DRIVE_INDEX_LINK = os.environ.get("G_DRIVE_INDEX_LINK", None)
     # For transfer channel 2 step verification code of telegram
     TG_2STEP_VERIFICATION_CODE = os.environ.get("TG_2STEP_VERIFICATION_CODE", None)
-    # JustWatch Country for watch plugin
-    WATCH_COUNTRY = os.environ.get("WATCH_COUNTRY", "IN")
     # Last.fm plugin  https://telegra.ph/Guide-for-LASTFM-02-03
     BIO_PREFIX = os.environ.get("BIO_PREFIX", None)
     LASTFM_API = os.environ.get("LASTFM_API", None)

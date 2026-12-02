@@ -10,7 +10,15 @@
 import json
 import os
 from PIL import Image
-from googletrans import LANGUAGES
+from deep_translator import GoogleTranslator
+
+# {code: name} — deep-translator returns {name: code}
+LANGUAGES = {
+    code: name
+    for name, code in GoogleTranslator(source="auto", target="en")
+    .get_supported_languages(as_dict=True)
+    .items()
+}
 
 from ..Config import Config
 from ..core.managers import edit_delete, edit_or_reply
@@ -228,8 +236,8 @@ async def ocr(event):
                 )
             except ValueError:
                 return await edit_delete(zevent, "**- حدث خطـأ بالتعـرف على اللغـه ؟!**")
-            source_lan = LANGUAGES[f"{reply_text.src.lower()}"]
-            transl_lan = LANGUAGES[f"{reply_text.dest.lower()}"]
+            source_lan = LANGUAGES.get(reply_text.src.lower(), "تلقائي")
+            transl_lan = LANGUAGES.get(reply_text.dest.lower(), reply_text.dest)
             tran_text = f"📜**الترجمـة :-\n- مـن {source_lan.title()}({reply_text.src.lower()}) الـى {transl_lan.title()}({reply_text.dest.lower()}) :**\n\n`{reply_text.text}`"
             await edit_or_reply(
                 zevent,
