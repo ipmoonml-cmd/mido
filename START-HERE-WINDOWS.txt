@@ -1,0 +1,108 @@
+﻿﻿================================================================================
+  Mido · ابدأ من هنا  (ويندوز / RDP)
+================================================================================
+
+  اختر طريقة واحدة فقط — مرتبة من الأسهل:
+
+    الطريقة 0) سطر واحد يُلصق في PowerShell (لا تنزيل ملفات ولا مسارات)
+    الطريقة أ) ملف واحد            →  Mido-OneClick.ps1
+    الطريقة ب) المجلد كامل         →  Mido-RDP-Install.ps1  (بدون GitHub إطلاقًا)
+
+
+================================================================================
+  الطريقة 0) الأسهل: انسخ السطر التالي والصقه في PowerShell واضغط Enter
+================================================================================
+
+  سطر واحد جاهز للصق (المستودع عام — بلا أي توكن):
+
+  irm https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
+
+  ينزّل المشغّل → يثبّت كل شيء → يسألك بيانات تيليجرام → يفحص المشروع.
+
+  (لو صار المستودع خاصًا في يوم ما، استخدم السطر الأطول أدناه — يطلب توكن GitHub
+   تلقائيًا فقط عند فشل التنزيل المباشر:)
+
+  $ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $s=Read-Host 'GitHub token' -AsSecureString; $t=[System.Net.NetworkCredential]::new('',$s).Password; $h=@{Authorization="token $t";'User-Agent'='Mido'}; $p="$env:TEMP\Mido-OneClick.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing; $env:MIDO_GITHUB_TOKEN=$t; powershell -NoProfile -ExecutionPolicy Bypass -File $p; Remove-Item Env:\MIDO_GITHUB_TOKEN -ErrorAction SilentlyContinue
+
+  أو نفس السطر الطويل مكتوبًا على أسطر (يمكن لصق الأسطر معًا):
+
+  $ErrorActionPreference='Stop'
+  [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+  $s=Read-Host 'GitHub token (لن يظهر)' -AsSecureString
+  $t=[System.Net.NetworkCredential]::new('',$s).Password
+  $h=@{Authorization="token $t"; 'User-Agent'='Mido'}
+  $p="$env:TEMP\Mido-OneClick.ps1"
+  Invoke-WebRequest 'https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1' -Headers $h -OutFile $p -UseBasicParsing
+  $env:MIDO_GITHUB_TOKEN=$t
+  powershell -NoProfile -ExecutionPolicy Bypass -File $p
+  Remove-Item Env:\MIDO_GITHUB_TOKEN -ErrorAction SilentlyContinue
+
+  هذا السطر: ينزّل المشغّل → يثبّت كل شيء → يسألك بيانات تيليجرام → يفحص المشروع.
+  المستودع عام، لذلك لا يُطلب أي توكن GitHub.
+
+
+================================================================================
+  الطريقة أ) ملف واحد: نزّل Mido-OneClick.ps1 إلى السيرفر ثم شغّله
+================================================================================
+
+  لو نزّلته بالمتصفح فهو عادةً في Downloads — وسطر واحد يتعامل مع الأمر كله
+  (يجد الملف مهما كان اسمه، يفتح حظره، ويشغّله):
+
+    cd $env:USERPROFILE\Downloads; $f=(Get-ChildItem -Filter 'Mido-OneClick*.ps1' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName; if (-not $f) { Write-Host 'Mido-OneClick.ps1 غير موجود في Downloads — استخدم الطريقة 0 أو انسخ الملف إلى هذا المجلد' } else { Unblock-File $f -ErrorAction SilentlyContinue; powershell -NoProfile -ExecutionPolicy Bypass -File $f }
+
+  أو إن كان الملف في نفس المجلد الذي أنت فيه الآن:
+
+    powershell -ExecutionPolicy Bypass -File .\Mido-OneClick.ps1
+
+  ولو احتجت تعرف مكان الملف:
+
+    Get-ChildItem $env:USERPROFILE -Recurse -Filter 'Mido-*.ps1' -ErrorAction SilentlyContinue | Select-Object -First 5 FullName
+
+
+================================================================================
+  الطريقة ب) المجلد كامل (بدون أي توكن أو اتصال بـ GitHub)
+================================================================================
+
+    powershell -ExecutionPolicy Bypass -File .\Mido-RDP-Install.ps1 -Mode Install
+
+
+================================================================================
+  ما سيحدث في كل الطرق
+================================================================================
+
+  المثبّت يتكفّل بـ: Python + Git ← المكتبات ← إنشاء .env ← تسجيل دخول تيليجرام
+  ← التحقق من توكن البوت ← تأمين الصلاحيات ← فحص شامل.
+
+  سيسألك الإعداد عن:
+    APP_ID / API_HASH  ← من https://my.telegram.org
+    رقم الهاتف         ← بصيغة دولية مثل +201234567890
+    كود تيليجرام       ← يصلك في التطبيق
+    كلمة مرور التحقق بخطوتين (إن كانت مفعّلة على حسابك)
+    توكن البوت         ← من @BotFather في تيليجرام
+
+  وفي النهاية سيسألك: "هل تريد تشغيل البوت الآن؟ (y/N)" → اكتب  y
+
+  • لو عندك ملف جلسة من جهاز قديم (account.session) ضعه بجانب الملفات وشغّل:
+    powershell -ExecutionPolicy Bypass -File .\Mido-RDP-Install.ps1 -Mode Setup -SessionFile .\account.session
+    (يُتحقق من الجلسة باتصال حقيقي قبل اعتمادها، ولا يُحذف أي ملف جلسة أبدًا)
+
+
+--------------------------------------------------------------------------------
+التشغيل في أي وقت لاحق
+--------------------------------------------------------------------------------
+    اضغط مرتين على:   Mido-Start.cmd     (داخل مجلد المشروع %USERPROFILE%\Mido)
+    أو:
+    .\.venv\Scripts\python.exe -m zira
+
+    (للتشغيل التلقائي عند بدء السيرفر: قسم Task Scheduler في deploy\WINDOWS-RDP.md)
+
+
+--------------------------------------------------------------------------------
+لو حصلت مشكلة
+--------------------------------------------------------------------------------
+    • سجل المثبّت (كل الأسرار مقنّعة داخله):   %TEMP%\mido-install.log
+    • فحص شامل بدون أي تعديل:
+      powershell -ExecutionPolicy Bypass -File .\Mido-RDP-Install.ps1 -Mode Check
+    • إصلاح (لا يحذف أي جلسة أو قاعدة بيانات):
+      powershell -ExecutionPolicy Bypass -File .\Mido-RDP-Install.ps1 -Mode Repair
+================================================================================
