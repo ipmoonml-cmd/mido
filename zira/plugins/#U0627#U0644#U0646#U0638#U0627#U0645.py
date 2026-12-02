@@ -27,7 +27,7 @@ from ..core.managers import edit_delete, edit_or_reply
 from ..sql_helper.globals import addgvar, delgvar, gvarstatus
 from ..helpers.functions import zedalive, check_data_base_heal_th, get_readable_time
 from ..helpers.utils import _zedutils, reply_id, parse_pre, checking, yaml_format, install_pip, get_user_from_event, _format
-from . import zedub, BOTLOG, BOTLOG_CHATID, HEROKU_APP, mention, StartTime, zedversion
+from . import zedub, BOTLOG, BOTLOG_CHATID, mention, StartTime, zedversion
 
 if not os.path.isdir(Config.TMP_DOWNLOAD_DIRECTORY):
     os.makedirs(Config.TMP_DOWNLOAD_DIRECTORY)
@@ -298,7 +298,7 @@ async def _(event):
     command=("ايقاف البوت", plugin_category),
     info={
         "header": "لـ إطفـاء البـوت",
-        "الوصـف": "لـ إطفـاء الداينـو الخاص بتنصيبك بهيروكـو .. لا تستطيع اعاده التشغيل مرة اخرى عبر حسابك عليك الذهاب لحساب هيروكو واتباع الشرح التالي ",
+        "الوصـف": "لـ إطفـاء البـوت — أعد تشغيله يدويًا من السيرفر",
         "الاستخـدام": "{tr}ايقاف البوت",
     },
 )
@@ -307,10 +307,7 @@ async def _(event):
     if BOTLOG:
         await event.client.send_message(BOTLOG_CHATID, "#ايقــاف البــوت\n\n" "**- بـوت Mido فـي وضــع الايقــاف**")
     await edit_or_reply(event, "**✾╎جــارِ إيقـاف تشغيـل بـوت Mido الآن 📟 ...**\n\n**✾╎شغِّـلنـي يـدويًـا لاحقًــا**\n**✾╎باتبـاع الشـرح** ")
-    if HEROKU_APP is not None:
-        HEROKU_APP.process_formation()["worker"].scale(0)
-    else:
-        os._exit(143)
+    os._exit(143)
 
 @zedub.zed_cmd(
     pattern="نوم( [0-9]+)?$",
@@ -407,14 +404,6 @@ async def pipcheck(pip):
                 "`\n**Result: **\n`No Result Returned/False`"
             )
 
-@zedub.zed_cmd(pattern="فرمته(?: |$)(.*)")
-async def _(event):
-    # الأصل هنا كان `rm -rf .*` (كان بيمسح كل الملفات المخفيـة و .git)
-    # اتحـول لتنظيـف الملفـات المؤقتـة والكـاش بس
-    cmd = "rm -rf temp/* downloads/* 2>/dev/null; rm -f zira/cache/ytsearch.json"
-    await _zedutils.runcmd(cmd)
-    OUTPUT = f"**اعـادة تهيئــة البـوت:**\n\n**تـم تنظيـف الملفـات المؤقتـة والكـاش بنجـاح ✅**"
-    event = await edit_or_reply(event, OUTPUT)
 
 @zedub.zed_cmd(pattern="تاريخ$")
 async def _(event):

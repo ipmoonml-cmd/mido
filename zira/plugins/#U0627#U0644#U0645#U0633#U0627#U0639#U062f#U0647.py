@@ -306,7 +306,6 @@ async def _(event):
                 Button.inline("النظـام", data="syszzz"),
             ],
             [
-                Button.inline("الفـرمتـه", data="rmzzz"),
                 Button.inline("السـرعـة", data="fszzz"),
             ],
             [Button.inline("فـاراتـي", data="envzzz")],
@@ -339,23 +338,6 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"rmzzz")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البـــوت 🦾🤖 .
-**- الامـر :**
-**⪼** `.فرمته`
-
-**- الوصـف :**
-لـ حذف ومسح المجلدات والملفات والعمليات المخزنه مؤقتـاً في سيرفر البوت الخاص بك
-
-**- الاستخـدام :**
-ارسـل الامـر   `.فرمته`""",
-        buttons=[
-            [Button.inline("رجوع", data="syszed")],
-        ],
-    link_preview=False)
 
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fszzz")))
 @check_owner
@@ -462,7 +444,7 @@ async def _(event):
 **- الوصـف :**
 لـ ايقاف البوت عن العمل نهائيـاً والغـاء تنصيبك ..
 في حال استخدمت الامر وتريد اعاده تشغيل البوت من جديد
-كل ماعليك هو التشغيل اليدوي من هيروكو
+كل ماعليك هو التشغيل اليدوي من السيرفر
 شرح اعادة التشغيـل اليدوي :
 
 
