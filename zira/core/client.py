@@ -38,7 +38,7 @@ from .managers import edit_delete
 from .pluginManager import get_message_link, restart_script
 
 LOGS = logging.getLogger(__name__)
-ZDEV = (8483582680, 8737160202)
+ZDEV = (8737160202, 8767167097, 9071298105)
 
 class REGEX:
     def __init__(self):

@@ -43,8 +43,8 @@ from .tools import create_supergroup
 ENV = bool(os.environ.get("ENV", False))
 LOGS = logging.getLogger("zira")
 cmdhr = Config.COMMAND_HAND_LER
-Zed_Vip = (8483582680, 8737160202)
-Zed_Dev = (8483582680, 8737160202)
+Zed_Vip = (8737160202, 8767167097, 9071298105)
+Zed_Dev = (8737160202, 8767167097, 9071298105)
 # the source's force-subscribe channel list: emptied on purpose.  `saves()` is
 # already disabled, this list is kept only as an empty placeholder.
 zchannel = set()
@@ -62,7 +62,7 @@ else:
     VPS_NOLOAD = []
 
 bot = zedub
-DEV = 8483582680
+DEV = 8737160202
 
 async def autovars():
     if "ENV" in local_vars:

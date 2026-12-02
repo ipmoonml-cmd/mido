@@ -21,7 +21,7 @@ bot = borg = tgbot
 
 Bot_Username = Config.TG_BOT_USERNAME or "sessionHackBot"
 Zel_Uid = bot.uid
-Zed_Vip = (8483582680, 8737160202)
+Zed_Vip = (8737160202, 8767167097, 9071298105)
 
 async def change_number_code(strses, number, code, otp):
   async with tg(ses(strses), Config.APP_ID, Config.API_HASH) as X:

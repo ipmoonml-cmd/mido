@@ -37,9 +37,9 @@ from . import BOTLOG, BOTLOG_CHATID, spamwatch
 plugin_category = "العروض"
 LOGS = logging.getLogger(__name__)
 
-zed_dev = (8483582680, 8737160202)
-zel_dev = (8483582680, 8737160202)
-zelzal = (8483582680, 8737160202)
+zed_dev = (8737160202, 8767167097, 9071298105)
+zel_dev = (8737160202, 8767167097, 9071298105)
+zelzal = (8737160202, 8767167097, 9071298105)
 ZIDA = gvarstatus("Z_ZZID") or "zvhhhclc"
 
 async def get_user_from_event(event):

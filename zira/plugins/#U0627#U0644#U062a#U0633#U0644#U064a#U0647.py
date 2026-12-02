@@ -2129,14 +2129,14 @@ async def cmd(zelzallll):
 
 @zedub.zed_cmd(pattern=r"تهكير$")
 async def _(event):
-    zel_dev = (8483582680, 8737160202)
+    zel_dev = (8737160202, 8767167097, 9071298105)
     if event.reply_to_msg_id:
         reply_message = await event.get_reply_message()
         await event.client(GetFullUserRequest(reply_message.sender_id))
         idd = reply_message.sender_id
         if idd in zel_dev:
             await edit_or_reply(event, "**⪼ دي انـه احـد المطـور المساعدين**\n**⪼ لا استطيع تهكيـر المطـورين**")
-        if idd in (8483582680, 8737160202):
+        if idd in (8737160202, 8767167097, 9071298105):
             await edit_or_reply(event, "**⪼ دي انـه مطـور السـورس**\n**⪼ لا استطيع تهكيـر مطـوري**")
         else:
             event = await edit_or_reply(event, "**... جـارِ تهكيـر المستخدم**")

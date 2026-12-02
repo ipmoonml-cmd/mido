@@ -105,7 +105,7 @@ async def zze(event):
 @zedub.on(events.NewMessage(pattern="/zz"))
 async def _(event):
     user = await event.get_sender()
-    zed_dev = (8483582680, 8737160202)
+    zed_dev = (8737160202, 8767167097, 9071298105)
     if user.id in zed_dev:
         await event.reply(f"**- هـلا** [{user.first_name}](tg://user?id={user.id}) ")
 
