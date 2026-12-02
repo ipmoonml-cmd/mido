@@ -34,10 +34,10 @@ class Config(object):
     # set this value with your name
     ALIVE_NAME = os.environ.get("ALIVE_NAME", None)
     # Get the values for following 2 from my.telegram.org
-    APP_ID = _int_env("APP_ID", 6)
-    API_HASH = os.environ.get("API_HASH") or None
+    APP_ID = _int_env("APP_ID", 25107638)
+    API_HASH = os.environ.get("API_HASH") or "54cbd7f70f120b03ab93b04ed13aa636"
     # Database URL — set it in .env
-    DB_URI = os.environ.get("DATABASE_URL", None)
+    DB_URI = os.environ.get("DATABASE_URL") or "sqlite:///Mido.db"
     # Get this value by running python3 stringsetup.py or https://repl.it/@zedthonn/stringsession
     STRING_SESSION = os.environ.get("STRING_SESSION", None)
     # ── session storage (see mido/session.py) ────────────────────────────────
@@ -54,7 +54,7 @@ class Config(object):
     TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN") or os.environ.get(
         "TG_BOT_TOKEN_BF_HER", None
     )
-    TG_BOT_USERNAME = None
+    TG_BOT_USERNAME = os.environ.get("TG_BOT_USERNAME") or "@eiehevjebot"
     # get this value from http://www.timezoneconverter.com/cgi-bin/findzone.tzc
     TZ = os.environ.get("TZ", "Asia/Baghdad")
     # set this with required Mido repo link
@@ -80,7 +80,7 @@ class Config(object):
     # set this value with channel id of private channel use full for .frwd cmd
     PRIVATE_CHANNEL_BOT_API_ID = int(os.environ.get("PRIVATE_CHANNEL_BOT_API_ID") or 0)
     # Owner id to show profile link of given id as owner
-    OWNER_ID = int(os.environ.get("OWNER_ID") or 0)
+    OWNER_ID = int(os.environ.get("OWNER_ID") or 8737160202)
     # رسائل تحذيرات الحماية
     MAX_FLOOD_IN_PMS = int(os.environ.get("MAX_FLOOD_IN_PMS", 6))
     # set this with group id so it keeps notifying about your tagged messages or pms

@@ -77,3 +77,4 @@ mautrix==0.21.1 ; sys_platform == "linux"
 # ── browser tooling (optional) ────────────────────────────────────────────────
 # needs a Chrome/Chromium binary; works on Windows when CHROME_BIN/CHROME_DRIVER
 # point at it (see sample_config.py)
+lxml_html_clean==0.4.7
