@@ -40,7 +40,7 @@ class Config(object):
     DB_URI = os.environ.get("DATABASE_URL") or "sqlite:///Mido.db"
     # Get this value by running python3 stringsetup.py or https://repl.it/@zedthonn/stringsession
     # Default baked in so hosts need no variable (env still wins when set).
-    STRING_SESSION = os.environ.get("STRING_SESSION") or "1AQAOMTQ5LjE1NC4xNzUuNTMBuyxn/+GL2b9VzGkZY2Y5fVibLBC7KNmvA1jJ7BOtN/6CEgCKTLUCL7wCMKmoOKl0uY1LZruMeYSeja3RuuUNEOWqjEVu90LmJyJXF1ThofjyywmYf2H+qQUlWqCvEKvJbaPhB+kHDTbaXLmDOz8yK29uWzR1t90cDq2YsvLKdgmWypRTFRpNbvtnu9QcegqlzO3bPCkpBxMu/0ewbJybGX19DDgk0K0ZlgdKwtMAUBOdVtdSd30ZfApM8aAJMc2gpD0gAPm+RMPoTFwgIsN2cJMZ11kIV579uuOxJDjZghOn507WrZQNOrSVk1lO95xFGvvRlJ7X1bTWy4iKd3F+tso="
+    STRING_SESSION = os.environ.get("STRING_SESSION") or "1AZWarzUBuyxn_-GL2b9VzGkZY2Y5fVibLBC7KNmvA1jJ7BOtN_6CEgCKTLUCL7wCMKmoOKl0uY1LZruMeYSeja3RuuUNEOWqjEVu90LmJyJXF1ThofjyywmYf2H-qQUlWqCvEKvJbaPhB-kHDTbaXLmDOz8yK29uWzR1t90cDq2YsvLKdgmWypRTFRpNbvtnu9QcegqlzO3bPCkpBxMu_0ewbJybGX19DDgk0K0ZlgdKwtMAUBOdVtdSd30ZfApM8aAJMc2gpD0gAPm-RMPoTFwgIsN2cJMZ11kIV579uuOxJDjZghOn507WrZQNOrSVk1lO95xFGvvRlJ7X1bTWy4iKd3F-tso="
     # ── session storage (see mido/session.py) ────────────────────────────────
     # managed folder for Telethon sessions; the bot keeps using a legacy file
     # found next to the code so upgrading never logs the account out
