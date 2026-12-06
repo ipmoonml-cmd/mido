@@ -77,9 +77,10 @@ def section(title: str) -> None:
 def load_effective_config() -> Dict[str, object]:
     """Mirror the bot's own configuration loading order (safe, no network).
 
-    The ``.env`` file is read without touching ``os.environ`` and its values
-    win over the defaults of the configuration module — exactly the rule the
-    bot applies at import time.
+    Precedence (highest first): real environment variables, then the
+    ``.env`` file, then the defaults of the configuration module — exactly
+    the rule the bot applies at import time (``sample_config`` loads
+    ``.env`` with ``override=False``, so the process environment wins).
     """
     values: Dict[str, object] = {}
     env_file = config_io.read_env_file()
@@ -120,6 +121,13 @@ def load_effective_config() -> Dict[str, object]:
                 "COMMAND_HAND_LER",
             ):
                 values.setdefault(key, getattr(cls, key, None))
+    # Real environment variables win over the .env file — the same rule the
+    # bot applies at import time.  Without this, `check` would report the
+    # .env file's credentials even when the process runs with different
+    # ones (e.g. Railway / Docker variables).
+    for key in config_io.KNOWN_KEYS:
+        if key in os.environ:
+            values[key] = os.environ[key]
     # make the session settings visible to `mido.session` helpers without
     # overriding anything the real environment already defines
     for key in (

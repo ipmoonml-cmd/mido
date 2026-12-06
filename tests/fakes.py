@@ -50,10 +50,11 @@ class FakeClient:
 
     instances = []
 
-    def __init__(self, session, api_id, api_hash):
+    def __init__(self, session, api_id, api_hash, proxy=None):
         self.session = FakeSession()
         self.api_id = api_id
         self.api_hash = api_hash
+        self.proxy = proxy
         self.received_phone = None
         self.expected_code = "12345"
         self.expire_next = False
