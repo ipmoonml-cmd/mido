@@ -1,6 +1,7 @@
 # Created by @Jisan7509
 
 import random
+import re
 
 
 from ..core.managers import edit_delete, edit_or_reply
@@ -32,21 +33,37 @@ async def some(event):
     count = 1
     if ";" in inpt:
         inpt, count = inpt.split(";")
-    if int(count) < 0 and int(count) > 20:
-        await edit_delete(event, "`Give value in range 1-20`")
+    try:
+        count = int(count)
+    except (TypeError, ValueError):
+        count = 1
+    if count < 1 or count > 20:
+        count = 1
     zedevent = await edit_or_reply(event, "`Sending gif....`")
-    res = await aget("https://giphy.com/")
-    res = res.text.split("GIPHY_FE_WEB_API_KEY =")[1].split("\n")[0]
-    api_key = res[2:-1]
-    r = (await aget(
-        f"https://api.giphy.com/v1/gifs/search?q={inpt}&api_key={api_key}&limit=50"
-    )).json()
-    list_id = [r["data"][i]["id"] for i in range(len(r["data"]))]
-    rlist = random.sample(list_id, int(count))
-    for items in rlist:
+    # Giphy's homepage API key is gone, so search Tenor directly (no key).
+    res = await aget(
+        f"https://tenor.com/search/{inpt.strip()}-gifs",
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+        },
+    )
+    gif_urls = list(
+        dict.fromkeys(
+            re.findall(
+                r"https://media\.tenor\.com/[^\"\\ ]*?\.gif", res.text
+            )
+        )
+    )
+    if not gif_urls:
+        return await edit_delete(
+            zedevent, "**- لم أجـد متحركـات عـن هـذه الكلمـه ؟!**"
+        )
+    rlist = random.sample(gif_urls, min(count, len(gif_urls)))
+    for gif_url in rlist:
         nood = await event.client.send_file(
             event.chat_id,
-            f"https://media.giphy.com/media/{items}/giphy.gif",
+            gif_url,
             reply_to=reply_to_id,
         )
         await _zedutils.unsavegif(event, nood)

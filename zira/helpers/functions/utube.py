@@ -119,6 +119,54 @@ async def yt_search(zed):
         return "Couldnt fetch results"
 
 
+@pool.run_in_thread
+def social_download(url, audio_only=False, workdir=None):
+    """Download a video/audio/photo URL with yt-dlp (any supported site:
+    YouTube, Instagram, TikTok, Facebook, X/Twitter, Threads, Snapchat,
+    Pinterest, SoundCloud, Likee and any other yt-dlp extractor).
+
+    Runs in a thread (yt-dlp is blocking). Returns ``(files, info, error)``:
+    ``files`` is the list of downloaded file paths (empty on failure),
+    ``info`` the yt-dlp info dict (or None), ``error`` a short message
+    (or None). The caller owns ``workdir`` and must clean it up.
+    """
+    url = (url or "").strip()
+    if not url:
+        return [], None, "لا يوجد رابط"
+    workdir = workdir or os.path.join(Config.TMP_DOWNLOAD_DIRECTORY, "social_dl")
+    os.makedirs(workdir, exist_ok=True)
+    opts = {
+        "noplaylist": True,
+        "nocheckcertificate": True,
+        "quiet": True,
+        "no_warnings": True,
+        "retries": 2,
+        "outtmpl": os.path.join(workdir, "%(title)s.%(ext)s"),
+    }
+    if audio_only:
+        opts["format"] = "bestaudio/best"
+        opts["postprocessors"] = [
+            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}
+        ]
+    else:
+        opts["format"] = "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]/b"
+        opts["merge_output_format"] = "mp4"
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+    except Exception as e:  # noqa: BLE001 - surface any yt-dlp failure as text
+        return [], None, str(e)[:300]
+    files = sorted(
+        f
+        for f in os.listdir(workdir)
+        if os.path.isfile(os.path.join(workdir, f)) and not f.endswith(".part")
+    )
+    files = [os.path.join(workdir, f) for f in files]
+    if not files:
+        return [], info, "لم يتم تنزيل أي ملف — قد يكون الرابط خاصاً أو غير مدعوم"
+    return files, info, None
+
+
 async def ytsearch(query, limit):
     result = ""
     for v in await yt_search_entries(query, limit=limit):

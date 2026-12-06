@@ -9,148 +9,133 @@
 #So تخمـط الملف ابلـع سـورسك بانـد
 
 import asyncio
-import aiohttp
+import html as html_lib
 import os
+import re
 import shutil
-import time
-from bs4 import BeautifulSoup
 from datetime import datetime
+
 from telethon.utils import guess_extension
-from urllib.parse import urlencode
 
 from . import zedub
 from ..Config import Config
 from zira.helpers.utils.http import aget
 
-ZELZAL_APP_ID = "6e65179ed1d879f3d905e28ef8803625"
+BROWSER_UA = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+}
+
+
+async def _bing_image_urls(query, limit=5):
+    """Direct image URLs from Bing image search (no API key needed)."""
+    try:
+        resp = await aget(
+            "https://www.bing.com/images/search",
+            params={"q": query, "FORM": "HDRSC2"},
+            headers=BROWSER_UA,
+        )
+    except Exception:  # noqa: BLE001
+        return []
+    if resp.status_code != 200:
+        return []
+    page = html_lib.unescape(resp.text)
+    urls = re.findall(r'"murl":"(https?://[^"]+)"', page)
+    seen = set()
+    out = []
+    for url in urls:
+        if url not in seen:
+            seen.add(url)
+            out.append(url)
+        if len(out) >= limit:
+            break
+    return out
+
+
+async def _wallhaven_urls(query, limit=5):
+    """Full-size wallpaper URLs from the Wallhaven public API (no key)."""
+    try:
+        resp = await aget(
+            "https://wallhaven.cc/api/v1/search",
+            params={"q": query, "sorting": "relevance"},
+            headers=BROWSER_UA,
+        )
+    except Exception:  # noqa: BLE001
+        return []
+    if resp.status_code != 200:
+        return []
+    try:
+        data = resp.json()
+    except Exception:  # noqa: BLE001
+        return []
+    return [
+        item["path"]
+        for item in (data.get("data") or [])[:limit]
+        if item.get("path")
+    ]
+
+
+async def _download_images(event, query, urls, kind):
+    """Download up to ``len(urls)`` images and send them, then clean up."""
+    if not urls:
+        await event.edit(
+            f"**- اووبـس .. لم استطـع ايجـاد {kind} عـن {query} ؟!**\n"
+            "**- حـاول مجـدداً واكتـب الكلمـه بشكـل صحيح**"
+        )
+        return
+    start = datetime.now()
+    folder = os.path.join(
+        Config.TMP_DOWNLOAD_DIRECTORY, f"images_{event.id}"
+    )
+    os.makedirs(folder, exist_ok=True)
+    paths = []
+    try:
+        for i, url in enumerate(urls):
+            try:
+                resp = await aget(url, headers=BROWSER_UA)
+            except Exception:  # noqa: BLE001
+                continue
+            if resp.status_code != 200 or not resp.content:
+                continue
+            ext = guess_extension(resp.headers.get("Content-Type") or "") or ".jpg"
+            path = os.path.join(folder, f"{i}{ext}")
+            with open(path, "wb") as file:
+                file.write(resp.content)
+            paths.append(path)
+        if not paths:
+            await event.edit(
+                f"**- اووبـس .. لم استطـع تحميـل {kind} عـن {query} ؟!**"
+            )
+            return
+        await event.reply(file=paths)
+        ms = (datetime.now() - start).seconds
+        await event.edit(
+            f"**- اكتمـل البحث عـن {query} في {ms} ثانيـه ✓**",
+            link_preview=False,
+        )
+        await asyncio.sleep(5)
+        await event.delete()
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 @zedub.zed_cmd(pattern="صور (.*)")
 async def _(event):
     if event.fwd_from:
         return
-    start = datetime.now()
+    query = event.pattern_match.group(1).strip()
     await event.edit("**╮ ❐ جـاري البحث عن الصـور  ...𓅫╰**")
-    zedthon = event.pattern_match.group(1)
-    wzed_dir = os.path.join(
-        Config.TMP_DOWNLOAD_DIRECTORY,
-        zedthon
-    )
-    if not os.path.isdir(wzed_dir):
-        os.makedirs(wzed_dir)
-    input_url = "https://bots.shrimadhavuk.me/search/"
-    headers = {"USER-AGENT": "UseTGBot"}
-    url_lst = []
-    async with aiohttp.ClientSession() as requests:
-        data = {
-            "q": zedthon,
-            "app_id": ZELZAL_APP_ID,
-            "p": "GoogleImages"
-        }
-        reponse = await aget(
-            input_url,
-            params=data,
-            headers=headers
-        )
-        response = reponse.json()
-        for result in response["results"]:
-            if len(url_lst) > 9:
-                break
-            caption = result.get("description")
-            image_url = result.get("url")
-            image_req_set = await aget(image_url)
-            image_file_name = str(time.time()) + "" + guess_extension(
-                image_req_set.headers.get("Content-Type")
-            )
-            image_save_path = os.path.join(
-                wzed_dir,
-                image_file_name
-            )
-            with open(image_save_path, "wb") as f_d:
-                f_d.write(image_req_set.content)
-            url_lst.append(image_save_path)
-    if not url_lst:
-        await event.edit(f"**- اووبـس .. لم استطـع ايجـاد صـور عـن {zedthon} ؟!**\n**- حـاول مجـدداً واكتـب الكلمـه بشكـل صحيح**")
-        return
-    await event.reply(
-        file=url_lst,
-        parse_mode="html",
-        force_document=True
-    )
-    for each_file in url_lst:
-        os.remove(each_file)
-    shutil.rmtree(wzed_dir, ignore_errors=True)
-    end = datetime.now()
-    ms = (end - start).seconds
-    await event.edit(
-        f"**- اكتمـل البحث عـن {zedthon} في {ms} ثانيـه ✓**",
-        link_preview=False
-    )
-    await asyncio.sleep(5)
-    await event.delete()
-
+    urls = await _bing_image_urls(query, limit=5)
+    await _download_images(event, query, urls, "صـور")
 
 
 @zedub.zed_cmd(pattern="خلفيات (.*)")
 async def _(event):
     if event.fwd_from:
         return
-    start = datetime.now()
+    query = event.pattern_match.group(1).strip()
     await event.edit("**╮ ❐ جـاري البحث عن خلفيـات  ...𓅫╰**")
-    zedthon = event.pattern_match.group(1)
-    wzed_dir = os.path.join(
-        Config.TMP_DOWNLOAD_DIRECTORY,
-        zedthon
-    )
-    if not os.path.isdir(wzed_dir):
-        os.makedirs(wzed_dir)
-    input_url = "https://bots.shrimadhavuk.me/search/"
-    headers = {"USER-AGENT": "UseTGBot"}
-    url_lst = []
-    async with aiohttp.ClientSession() as requests:
-        data = {
-            "q": zedthon,
-            "app_id": ZELZAL_APP_ID,
-            "p": "GoogleImages"
-        }
-        reponse = await aget(
-            input_url,
-            params=data,
-            headers=headers
-        )
-        response = reponse.json()
-        for result in response["results"]:
-            if len(url_lst) > 9:
-                break
-            caption = result.get("description")
-            image_url = result.get("url")
-            image_req_set = await aget(image_url)
-            image_file_name = str(time.time()) + "" + guess_extension(
-                image_req_set.headers.get("Content-Type")
-            )
-            image_save_path = os.path.join(
-                wzed_dir,
-                image_file_name
-            )
-            with open(image_save_path, "wb") as f_d:
-                f_d.write(image_req_set.content)
-            url_lst.append(image_save_path)
-    if not url_lst:
-        await event.edit(f"**- اووبـس .. لم استطـع ايجـاد خلفيـات عـن {zedthon} ؟!**\n**- حـاول مجـدداً واكتـب الكلمـه بشكـل صحيح**")
-        return
-    await event.reply(
-        file=url_lst,
-        parse_mode="html",
-        force_document=True
-    )
-    for each_file in url_lst:
-        os.remove(each_file)
-    shutil.rmtree(wzed_dir, ignore_errors=True)
-    end = datetime.now()
-    ms = (end - start).seconds
-    await event.edit(
-        f"**- اكتمـل البحث عـن {zedthon} في {ms} ثانيـه ✓**",
-        link_preview=False
-    )
-    await asyncio.sleep(5)
-    await event.delete()
+    urls = await _wallhaven_urls(query, limit=5)
+    if not urls:
+        urls = await _bing_image_urls(f"{query} wallpaper", limit=5)
+    await _download_images(event, query, urls, "خلفيـات")

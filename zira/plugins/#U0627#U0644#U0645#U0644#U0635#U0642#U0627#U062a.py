@@ -882,25 +882,30 @@ async def get_pack_info(event):
 
 @zedub.zed_cmd(pattern=r"ملصقات ?([\s\S]*)")
 async def cb_sticker(event):
-    split = event.pattern_match.group(1)
+    split = (event.pattern_match.group(1) or "").strip()
     if "sex" in split or "pussy" in split or "rape" in split or "fuk" in split or "عير" in split or "كس " in split or "penis" in split or "كحب" in split or "قحب" in split or "كحاب" in split:
         return await event.client.send_message("@zizio", f"- Cmd : مصلقات {split} 🔞")
     if not split:
         return await edit_delete(event, "**- قم بادخـال اسـم للبحث عن حـزم ملصقـات . . .**", 5)
     zedevent = await edit_or_reply(event, "**- جـارِ البحث عـن حـزم ملصقـات . . .**")
-    scraper = cloudscraper.create_scraper()
-    text = scraper.get(combot_stickers_url + split).text
-    soup = bs(text, "lxml")
-    results = soup.find_all("div", {"class": "sticker-pack__header"})
-    if not results:
-        return await edit_delete(zedevent, "**- لايوجـد نتائـج بحث عن {split} :(**\n**- جـرب البحـث عن اسـم آخـر**", 5)
+    # combot.org scraping is dead (no results in the page anymore), so use
+    # Telegram's own sticker-set search instead — no third-party site.
+    try:
+        found = await event.client(
+            functions.messages.SearchStickerSetsRequest(q=split, hash=0)
+        )
+    except Exception as e:  # noqa: BLE001
+        return await edit_delete(zedevent, f"**- فشـل البحـث ؟!**\n`{e}`", 5)
+    sets = found.sets or []
+    if not sets:
+        return await edit_delete(zedevent, f"**- لايوجـد نتائـج بحث عن {split} :(**\n**- جـرب البحـث عن اسـم آخـر**", 5)
     reply = f"ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - بحث الملصقـات 🎟\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n**- نتائـج البحث عـن حـزم ملصقـات بـ اسـم {split} :**"
-    for pack in results:
-        if pack.button:
-            packtitle = (pack.find("div", "sticker-pack__title")).get_text()
-            packlink = (pack.a).get("href")
-            packid = (pack.button).get("data-popup")
-            reply += f"\n **• الحزمـه : ** [{packtitle}]({packlink})\n **• الايـدي : **`{packid}`"
+    for covered in sets[:10]:
+        sticker_set = covered.set
+        reply += (
+            f"\n **• الحزمـه : ** [{sticker_set.title}](https://t.me/addstickers/{sticker_set.short_name})"
+            f"\n **• العـدد : **`{sticker_set.count}`"
+        )
     await zedevent.edit(reply)
 
 @zedub.zed_cmd(pattern="حذف_ملصق$")
