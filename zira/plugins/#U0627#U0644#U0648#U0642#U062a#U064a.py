@@ -55,25 +55,34 @@ async def digitalpicloop():
     DIGITALPICSTART = gvarstatus("digitalpic") == "true"
     i = 0
     while DIGITALPICSTART:
-        if not os.path.exists(digitalpic_path):
-            digitalpfp = gvarstatus("DIGITAL_PIC")
-            if not digitalpfp:
-                return
-            downloader = SmartDL(digitalpfp, digitalpic_path, progress_bar=False)
-            downloader.start(blocking=False)
-            while not downloader.isFinished():
-                pass
-        zedfont = gvarstatus("DEFAULT_PIC") or "zira/helpers/styles/Papernotes.ttf"
-        shutil.copy(digitalpic_path, autophoto_path)
-        Image.open(autophoto_path)
-        current_time = datetime.now().strftime("%I:%M")
-        img = Image.open(autophoto_path)
-        drawn_text = ImageDraw.Draw(img)
-        fnt = ImageFont.truetype(f"{zedfont}", 35)
-        drawn_text.text((140, 70), current_time, font=fnt, fill=(280, 280, 280))
-        img.save(autophoto_path)
-        file = await zedub.upload_file(autophoto_path)
         try:
+            if not os.path.exists(digitalpic_path):
+                digitalpfp = gvarstatus("DIGITAL_PIC")
+                if not digitalpfp:
+                    return
+                downloader = SmartDL(digitalpfp, digitalpic_path, progress_bar=False)
+                downloader.start(blocking=False)
+                while not downloader.isFinished():
+                    await asyncio.sleep(1)
+                if not os.path.exists(digitalpic_path):
+                    raise FileNotFoundError("فشل تحميل صورة الوقتي")
+            zedfont = gvarstatus("DEFAULT_PIC") or "zira/helpers/styles/Papernotes.ttf"
+            fnt = None
+            if os.path.exists(zedfont):
+                fnt = ImageFont.truetype(zedfont, 35)
+            elif os.path.exists(FONT_FILE_TO_USE):
+                LOGS.warning(f"خط البروفايل الوقتي غير موجود: {zedfont} — استخدام الخط الافتراضي")
+                fnt = ImageFont.truetype(FONT_FILE_TO_USE, 35)
+            else:
+                LOGS.warning("لا يوجد خط للبروفايل الوقتي — استخدام خط PIL الافتراضي")
+                fnt = ImageFont.load_default()
+            shutil.copy(digitalpic_path, autophoto_path)
+            current_time = datetime.now().strftime("%I:%M")
+            img = Image.open(autophoto_path)
+            drawn_text = ImageDraw.Draw(img)
+            drawn_text.text((140, 70), current_time, font=fnt, fill=(255, 255, 255))
+            img.save(autophoto_path)
+            file = await zedub.upload_file(autophoto_path)
             if i > 0:
                 await zedub(
                     functions.photos.DeletePhotosRequest(
@@ -83,10 +92,11 @@ async def digitalpicloop():
             i += 1
             await zedub(functions.photos.UploadProfilePhotoRequest(file))
             os.remove(autophoto_path)
-            await asyncio.sleep(CHANGE_TIME)
-        except Exception:
-            return
+        except Exception as e:
+            # أي خطأ (تحميل/خط/رفع) ماعدش بيوقف الميزة بصمت — نسجل ونعيد المحاولة
+            LOGS.warning(f"البروفايل الوقتي: {e}")
         DIGITALPICSTART = gvarstatus("digitalpic") == "true"
+        await asyncio.sleep(CHANGE_TIME)
 
 async def autoname_loop():
     while AUTONAMESTART := gvarstatus("autoname") == "true":
@@ -378,7 +388,7 @@ async def variable(event):
     # All Rights Reserved for "@Mido" "Mido الهيبـه"
     if input_str == "1":
         variable = "DEFAULT_PIC"
-        zinfo = "zira/helpers/styles/Mido.ttf"
+        zinfo = "zira/helpers/styles/ZThon.ttf"
         await asyncio.sleep(1.5)
         if gvarstatus("DEFAULT_PIC") is None:
             await zed.edit("**✾╎تم اضـافـة زغـرفـة البروفـايل الوقـتي {} بنجـاح ☑️**\n\n**✾╎الان قـم بـ ارسـال الامـر ↶** `.البروفايل` **لـ بـدء البروفـايل الوقتـي . .**".format(input_str))
@@ -662,7 +672,7 @@ async def variable(event):
     # All Rights Reserved for "@Mido" "Mido الهيبـه"
     if input_str == "1":
         variable = "ZED_FONTS"
-        zinfo = "zira/helpers/styles/Mido.ttf"
+        zinfo = "zira/helpers/styles/ZThon.ttf"
         await asyncio.sleep(1.5)
         if gvarstatus("ZED_FONTS") is None:
             await zed.edit("**✾╎تم اضـافـة زغـرفـة خـط الحقـوق {} بنجـاح ☑️**\n\n**✾╎الان قـم بـ ارسـال الامـر ↶** `.حقوق` **+ كلمـه بالـرد ع (صوره-ملصق-متحركه-فيديو) . .**".format(input_str))
