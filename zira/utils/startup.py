@@ -124,8 +124,16 @@ async def setup_bot():
         # await zedub.start(bot_token=Config.TG_BOT_USERNAME)
         zedub.me = await zedub.get_me()
         zedub.uid = zedub.tgbot.uid = utils.get_peer_id(zedub.me)
-        if Config.OWNER_ID == 0:
-            Config.OWNER_ID = utils.get_peer_id(zedub.me)
+        # مالك البوت = صاحب الحساب اللي الجلسة بتاعته — يتعرف تلقائي
+        # (اليوزر + الايدي من الجلسة نفسها)، مش من OWNER_ID المكتوب في الكود.
+        # كده البوت يشتغل على أي حساب من غير تعديل، وكل لوحات الإنلاين
+        # (منها لوحة التحميل) بتقبل صاحب الحساب بدل ما ترفضه.
+        Config.OWNER_ID = utils.get_peer_id(zedub.me)
+        Config.OWNER_USERNAME = getattr(zedub.me, "username", None) or ""
+        LOGS.info(
+            "تم التعرف على مالك البوت تلقائياً: "
+            f"@{Config.OWNER_USERNAME or '—'} ({Config.OWNER_ID})"
+        )
     except Exception as e:
         LOGS.error(f"كـود تيرمكس - {str(e)}")
         sys.exit()

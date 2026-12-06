@@ -93,7 +93,13 @@ class Config(object):
     # set this value with channel id of private channel use full for .frwd cmd
     PRIVATE_CHANNEL_BOT_API_ID = int(os.environ.get("PRIVATE_CHANNEL_BOT_API_ID") or 0)
     # Owner id to show profile link of given id as owner
+    # (initial value only — at startup setup_bot() re-detects the owner
+    # automatically from the logged-in session, so the bot works on any
+    # account without editing the code)
     OWNER_ID = int(os.environ.get("OWNER_ID") or 8737160202)
+    # Owner username — filled in automatically at startup from the session
+    # account (see setup_bot); the live value is what the bot actually uses.
+    OWNER_USERNAME = os.environ.get("OWNER_USERNAME") or ""
     # رسائل تحذيرات الحماية
     MAX_FLOOD_IN_PMS = int(os.environ.get("MAX_FLOOD_IN_PMS", 6))
     # set this with group id so it keeps notifying about your tagged messages or pms
