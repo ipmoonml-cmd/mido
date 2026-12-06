@@ -28,6 +28,7 @@ from yt_dlp.utils import (
     XAttrMetadataError,
 )
 
+from ..Config import Config
 from ..core import pool
 from ..core.logger import logging
 from ..core.managers import edit_delete, edit_or_reply
@@ -57,7 +58,6 @@ SONG_SENDING_STRING = "<b>╮ جـارِ تحميـل المقطـٓع الصٓ�
 video_opts = {
     "format": "best",
     "addmetadata": True,
-    "key": "FFmpegMetadata",
     "writethumbnail": True,
     "prefer_ffmpeg": True,
     "geo_bypass": True,
@@ -66,7 +66,7 @@ video_opts = {
         {"key": "FFmpegVideoConvertor", "preferedformat": "mp4"},
         {"key": "FFmpegMetadata"},
     ],
-    "outtmpl": "cat_ytv.mp4",
+    "outtmpl": "zed_ytv.mp4",
     "logtostderr": False,
     "quiet": True,
 }
@@ -299,7 +299,6 @@ async def fix_attributes(
     )
     return new_attributes, mime_type
 
-"""
 @zedub.zed_cmd(
     pattern="تحميل صوت(?:\\s|$)([\\s\\S]*)",
     command=("تحميل صوت", plugin_category),
@@ -320,7 +319,7 @@ async def download_audio(event):
     reply_to_id = await reply_id(event)
     for url in urls:
         try:
-            vid_data = YoutubeDL({"no-playlist": True}).extract_info(
+            vid_data = YoutubeDL({"no-playlist": True, "nocheckcertificate": True}).extract_info(
                 url, download=False
             )
         except ExtractorError:
@@ -406,7 +405,7 @@ async def download_video(event):
     reply_to_id = await reply_id(event)
     for url in urls:
         ytdl_data = await ytdl_down(zedevent, video_opts, url)
-        if ytdl_down is None:
+        if ytdl_data is None:
             return
         try:
             f = pathlib.Path("zed_ytv.mp4")
@@ -452,4 +451,3 @@ async def download_video(event):
         except TypeError:
             await asyncio.sleep(2)
     await event.delete()
-"""

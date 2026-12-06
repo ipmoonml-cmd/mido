@@ -95,7 +95,7 @@ class ZedVC:
 
     async def play_song(self, input, stream=Stream.audio, force=False):
         if yt_regex.match(input):
-            with YoutubeDL({}) as ytdl:
+            with YoutubeDL({"nocheckcertificate": True, "quiet": True}) as ytdl:
                 ytdl_data = ytdl.extract_info(input, download=False)
                 title = ytdl_data.get("title", None)
             if title:

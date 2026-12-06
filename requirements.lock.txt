@@ -105,12 +105,10 @@ Wand==0.7.2
 wcwidth==0.9.5
 wget==3.2
 yarl==1.25.1
-youtube-search-python==1.6.6
 yt-dlp==2026.8.19
 
 # ──────────────────────────────────────────────────────────────────────────────
 #  Not part of the resolution above — installed separately with --no-deps:
 #      pip install --no-deps -r requirements-nodeps.txt
 #      googletrans==4.0.0rc1        # last sync-API release; stale httpx==0.13.3
-#                                   # pin conflicts with youtube-search-python
 # ──────────────────────────────────────────────────────────────────────────────

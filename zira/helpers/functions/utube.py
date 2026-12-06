@@ -7,7 +7,6 @@ from collections import defaultdict
 import ujson
 import yt_dlp
 from telethon import Button
-from youtubesearchpython import VideosSearch
 from yt_dlp.utils import DownloadError, ExtractorError, GeoRestrictedError
 
 from ...Config import Config
@@ -33,21 +32,88 @@ name_dl = (
 )
 
 
+def _fmt_duration(seconds):
+    """Seconds -> H:MM:SS (or M:SS), the shape the old search results used."""
+    seconds = int(seconds or 0)
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+def _fmt_views(count):
+    """1234567 -> 1.2M (the short view-count the old search results used)."""
+    try:
+        count = int(count or 0)
+    except (TypeError, ValueError):
+        return "0"
+    for suffix, divisor in (("B", 1_000_000_000), ("M", 1_000_000), ("K", 1_000)):
+        if count >= divisor:
+            text = f"{count / divisor:.1f}".rstrip("0").rstrip(".")
+            return f"{text}{suffix}"
+    return str(count)
+
+
+@pool.run_in_thread
+def yt_search_entries(query, limit=10):
+    """Search YouTube via yt-dlp (``ytsearch:``) and return the results in
+    the youtube-search-python shape the rest of the code expects.
+
+    youtube-search-python 1.6.x is incompatible with the installed httpx
+    0.29 (it passes the removed ``proxies=`` kwarg), so every search path
+    that used ``VideosSearch`` crashed with ``TypeError``. yt-dlp is already
+    a pinned dependency and its search works through the same proxy setup
+    (``nocheckcertificate``) the download helpers already use.
+    """
+    query = (query or "").strip()
+    if not query:
+        return []
+    opts = {
+        "quiet": True,
+        "noplaylist": True,
+        "nocheckcertificate": True,
+        "extract_flat": True,
+        "skip_download": True,
+    }
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(f"ytsearch{int(limit)}:{query}", download=False)
+    entries = []
+    for entry in info.get("entries") or []:
+        if not entry or not entry.get("id"):
+            continue
+        vid = entry["id"]
+        desc = (entry.get("description") or "").strip()
+        duration = _fmt_duration(entry.get("duration"))
+        entries.append(
+            {
+                "id": vid,
+                "title": entry.get("title") or "",
+                "link": f"https://www.youtube.com/watch?v={vid}",
+                "descriptionSnippet": [{"text": desc}] if desc else [],
+                "duration": duration,
+                "viewCount": {"short": _fmt_views(entry.get("view_count"))},
+                "accessibility": {
+                    "title": entry.get("title") or "",
+                    "duration": duration,
+                },
+                "publishedTime": entry.get("upload_date") or "",
+                "channel": {
+                    "name": entry.get("uploader") or entry.get("channel") or "",
+                    "link": entry.get("uploader_url")
+                    or entry.get("channel_url")
+                    or "",
+                },
+            }
+        )
+    return entries
+
+
 async def yt_search(zed):
     try:
-        zed = urllib.parse.quote(zed)
-        resp = await aget(f"https://www.youtube.com/results?search_query={zed}")
-        user_data = re.findall(r"watch\?v=(\S{11})", resp.text)
-        video_link = []
-        k = 0
-        for i in user_data:
-            if user_data:
-                video_link.append(f"https://www.youtube.com/watch?v={user_data[k]}")
-            k += 1
-            if k > 3:
-                break
-        if video_link:
-            return video_link[0]
+        entries = await yt_search_entries(zed, limit=1)
+        if entries:
+            return entries[0]["link"]
         return "Couldnt fetch results"
     except Exception:
         return "Couldnt fetch results"
@@ -55,16 +121,16 @@ async def yt_search(zed):
 
 async def ytsearch(query, limit):
     result = ""
-    videolinks = VideosSearch(query.lower(), limit=limit)
-    for v in videolinks.result()["result"]:
+    for v in await yt_search_entries(query, limit=limit):
         textresult = f"[{v['title']}](https://www.youtube.com/watch?v={v['id']})\n"
         try:
             textresult += f"**- الوصـف : **`{v['descriptionSnippet'][-1]['text']}`\n"
         except Exception:
             textresult += "**- الوصـف : **`None`\n"
-        textresult += f"**- المـده : **{v['duration']}  **- المشـاهـدات : **{v['viewCount']['short']}\n"
+        textresult += f"**- المـده : **{v['duration']}  **- المشـاهـدات : **{v['viewCount']['short']}\n"
         result += f"☞ {textresult}\n"
     return result
+
 
 
 class YT_Search_X:
@@ -210,9 +276,9 @@ def yt_search_btns(
 def download_button(vid: str, body: bool = False):  # sourcery no-metrics
     # sourcery skip: low-code-quality
     try:
-        vid_data = yt_dlp.YoutubeDL({"no-playlist": True}).extract_info(
-            BASE_YT_URL + vid, download=False
-        )
+        vid_data = yt_dlp.YoutubeDL(
+            {"no-playlist": True, "nocheckcertificate": True}
+        ).extract_info(BASE_YT_URL + vid, download=False)
     except ExtractorError:
         vid_data = {"formats": []}
     buttons = [

@@ -9,11 +9,10 @@ from platform import python_version
 from telethon import Button, types, version
 from telethon.errors import QueryIdInvalidError
 from telethon.events import CallbackQuery, InlineQuery
-from youtubesearchpython import VideosSearch
 from zira import zedub, zedversion, StartTime
 from ..Config import Config
 from ..helpers.functions import rand_key, zedalive, check_data_base_heal_th, get_readable_time
-from ..helpers.functions.utube import download_button, get_yt_video_id, get_ytthumb, result_formatter, ytsearch_data
+from ..helpers.functions.utube import download_button, get_yt_video_id, get_ytthumb, result_formatter, yt_search_entries, ytsearch_data
 from ..plugins import mention
 from ..sql_helper.globals import gvarstatus
 from . import CMD_INFO, GRP_INFO, PLG_INFO, check_owner
@@ -131,8 +130,7 @@ async def inline_handler(event):  # sourcery no-metrics
             link = get_yt_video_id(str_y[1].strip())
             found_ = True
             if link is None:
-                search = VideosSearch(str_y[1].strip(), limit=15)
-                resp = (search.result()).get("result")
+                resp = await yt_search_entries(str_y[1].strip(), limit=15)
                 if len(resp) == 0:
                     found_ = False
                 else:

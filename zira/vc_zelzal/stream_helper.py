@@ -28,9 +28,15 @@ def check_url(url):
 async def get_yt_stream_link(url, audio_only=False):
     if audio_only:
         return (
-            await runcmd(f"yt-dlp --no-warnings --geo-bypass -f bestaudio -g {url}")
+            await runcmd(
+                f"yt-dlp --no-warnings --no-check-certificate --geo-bypass -f bestaudio -g {url}"
+            )
         )[0]
-    return (await runcmd(f"yt-dlp --no-warnings --geo-bypass -f best -g {url}"))[0]
+    return (
+        await runcmd(
+            f"yt-dlp --no-warnings --no-check-certificate --geo-bypass -f best -g {url}"
+        )
+    )[0]
 
 
 async def video_dl(url, title):
@@ -38,7 +44,6 @@ async def video_dl(url, title):
     video_opts = {
         "format": "best",
         "addmetadata": True,
-        "key": "FFmpegMetadata",
         "writethumbnail": False,
         "prefer_ffmpeg": True,
         "geo_bypass": True,

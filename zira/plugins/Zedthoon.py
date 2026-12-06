@@ -10,7 +10,6 @@ from uuid import uuid4
 from telethon import Button, types
 from telethon.errors import QueryIdInvalidError
 from telethon.events import CallbackQuery, InlineQuery
-from youtubesearchpython import VideosSearch
 
 from . import zedub
 from ..Config import Config
@@ -20,6 +19,7 @@ from ..helpers.functions.utube import (
     get_yt_video_id,
     get_ytthumb,
     result_formatter,
+    yt_search_entries,
     ytsearch_data,
 )
 from ..sql_helper.globals import gvarstatus
@@ -54,8 +54,7 @@ async def inline_handler(event):  # sourcery no-metrics
             link = get_yt_video_id(str_y[1].strip())
             found_ = True
             if link is None:
-                search = VideosSearch(str_y[1].strip(), limit=15)
-                resp = (search.result()).get("result")
+                resp = await yt_search_entries(str_y[1].strip(), limit=15)
                 if len(resp) == 0:
                     found_ = False
                 else:
