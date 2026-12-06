@@ -109,16 +109,6 @@ async def typewriter(typew):
         await asyncio.sleep(sleep_time)
 
 
-@zedub.zed_cmd(pattern=r"كرر (\d*) (.*)")
-async def _(event):
-    if event.fwd_from:
-        return
-    zed = ("".join(event.text.split(maxsplit=1)[1:])).split(" ", 1)
-    message = zed[1]
-    count = int(zed[0])
-    repmessage = (f"{message} ") * count
-    await asyncio.wait([event.respond(repmessage)])
-    await event.delete()
 
 
 @zedub.zed_cmd(pattern=f"ميمي")

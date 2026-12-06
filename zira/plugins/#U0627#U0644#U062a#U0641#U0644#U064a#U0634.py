@@ -43,6 +43,7 @@ LOGS = logging.getLogger(__name__)
 
 TFSH = gvarstatus("Z_TFSH") or "تفليش"
 HDRALL = gvarstatus("Z_HDRALL") or "حظر_الكل"
+TRDALL = gvarstatus("Z_TRDALL") or "طرد_الكل"
 KTMALL = gvarstatus("Z_KTMALL") or "كتم_الكل"
 
 BANNED_RIGHTS = ChatBannedRights(
@@ -117,7 +118,7 @@ async def _(event):
 )
 async def _(event):
     result = await event.client.get_permissions(event.chat_id, event.client.uid)
-    if not result.participant.admin_rights.ban_users:
+    if not result.ban_users:
         return await edit_or_reply(
             event, "**- ليس لديك صلاحيات لأستخدام هذا الامر هنا**"
         )
@@ -128,18 +129,29 @@ async def _(event):
     admins_id = [i.id for i in admins]
     total = 0
     success = 0
-    async for user in event.client.iter_participants(event.chat_id):
-        total += 1
-        try:
-            if user.id not in admins_id:
-                await event.client.kick_participant(event.chat_id, user.id)
-                success += 1
+    cancelled = False
+    spam_chats.append(event.chat_id)
+    try:
+        async for user in event.client.iter_participants(event.chat_id):
+            if event.chat_id not in spam_chats:
+                cancelled = True
+                break
+            total += 1
+            try:
+                if user.id not in admins_id:
+                    await event.client.kick_participant(event.chat_id, user.id)
+                    success += 1
+                    await sleep(0.5)
+            except Exception as e:
+                LOGS.info(str(e))
                 await sleep(0.5)
-        except Exception as e:
-            LOGS.info(str(e))
-            await sleep(0.5)
+    finally:
+        with contextlib.suppress(ValueError):
+            spam_chats.remove(event.chat_id)
+    if cancelled:
+        return await zedevent.edit("**⎉╎تم إيقـاف عمليـة التفليـش .. بنجـاح✓**")
     await zedevent.edit(
-        f"**⎉╎تم حظـر {success} عضو من {total} .. بنجـاح✓**"
+        f"**⎉╎تم طـرد {success} عضو من {total} .. بنجـاح✓**"
     )
 
 @zedub.zed_cmd(
@@ -149,7 +161,7 @@ async def _(event):
 )
 async def _(event):
     result = await event.client.get_permissions(event.chat_id, event.client.uid)
-    if not result.participant.admin_rights.ban_users:
+    if not result.ban_users:
         return await edit_or_reply(
             event, "**- ليس لديك صلاحيات لأستخدام هذا الامر هنا**"
         )
@@ -160,18 +172,29 @@ async def _(event):
     admins_id = [i.id for i in admins]
     total = 0
     success = 0
-    async for user in event.client.iter_participants(event.chat_id):
-        total += 1
-        try:
-            if user.id not in admins_id:
-                await event.client.kick_participant(event.chat_id, user.id)
-                success += 1
+    cancelled = False
+    spam_chats.append(event.chat_id)
+    try:
+        async for user in event.client.iter_participants(event.chat_id):
+            if event.chat_id not in spam_chats:
+                cancelled = True
+                break
+            total += 1
+            try:
+                if user.id not in admins_id:
+                    await event.client.kick_participant(event.chat_id, user.id)
+                    success += 1
+                    await sleep(0.5)
+            except Exception as e:
+                LOGS.info(str(e))
                 await sleep(0.5)
-        except Exception as e:
-            LOGS.info(str(e))
-            await sleep(0.5)
+    finally:
+        with contextlib.suppress(ValueError):
+            spam_chats.remove(event.chat_id)
+    if cancelled:
+        return await zedevent.edit("**⎉╎تم إيقـاف عمليـة التفليـش .. بنجـاح✓**")
     await zedevent.edit(
-        f"**⎉╎تم حظـر {success} عضو من {total} .. بنجـاح✓**"
+        f"**⎉╎تم طـرد {success} عضو من {total} .. بنجـاح✓**"
     )
 
 @zedub.zed_cmd(
@@ -185,7 +208,7 @@ async def _(event):
     if event.text[1:].startswith("تفليش بالطرد"):
         return
     result = await event.client.get_permissions(event.chat_id, event.client.uid)
-    if not result:
+    if not result.ban_users:
         return await edit_or_reply(
             event, "**- ليس لديك صلاحيات لأستخدام هذا الامر هنا**"
         )
@@ -196,18 +219,29 @@ async def _(event):
     admins_id = [i.id for i in admins]
     total = 0
     success = 0
-    async for user in event.client.iter_participants(event.chat_id):
-        total += 1
-        try:
-            if user.id not in admins_id:
-                await event.client(
-                    EditBannedRequest(event.chat_id, user.id, BANNED_RIGHTS)
-                )
-                success += 1
+    cancelled = False
+    spam_chats.append(event.chat_id)
+    try:
+        async for user in event.client.iter_participants(event.chat_id):
+            if event.chat_id not in spam_chats:
+                cancelled = True
+                break
+            total += 1
+            try:
+                if user.id not in admins_id:
+                    await event.client(
+                        EditBannedRequest(event.chat_id, user.id, BANNED_RIGHTS)
+                    )
+                    success += 1
+                    await sleep(0.5)
+            except Exception as e:
+                LOGS.info(str(e))
                 await sleep(0.5)
-        except Exception as e:
-            LOGS.info(str(e))
-            await sleep(0.5)
+    finally:
+        with contextlib.suppress(ValueError):
+            spam_chats.remove(event.chat_id)
+    if cancelled:
+        return await zedevent.edit("**⎉╎تم إيقـاف عمليـة التفليـش .. بنجـاح✓**")
     await zedevent.edit(
         f"**⎉╎تم حظـر {success} عضو من {total} .. بنجـاح✓**"
     )
@@ -219,7 +253,7 @@ async def _(event):
 )
 async def _(event):
     result = await event.client.get_permissions(event.chat_id, event.client.uid)
-    if not result:
+    if not result.ban_users:
         return await edit_or_reply(
             event, "**- ليس لديك صلاحيات لأستخدام هذا الامر هنا**"
         )
@@ -252,6 +286,7 @@ async def leave_groups(event):
     gg = []
     ss = []
     num = 0
+    entity = None
     try:
         async for dialog in event.client.iter_dialogs():
          entity = dialog.entity
@@ -286,6 +321,7 @@ async def leave_channels(event):
     cc = []
     ss = []
     num = 0
+    entity = None
     try:
         async for dialog in event.client.iter_dialogs():
          entity = dialog.entity
@@ -343,6 +379,8 @@ async def banavot(event):
     except UserNotParticipantError:
         pass
     spam_chats.append(chat_id)
+    with contextlib.suppress(Exception):
+        await event.delete()
     async for usr in zedub.iter_participants(chat_id):
         if not chat_id in spam_chats:
             break
@@ -353,7 +391,6 @@ async def banavot(event):
             usrtxt = f"حظر {idofuser}"
         await zedub.send_message(chat_id, usrtxt)
         await asyncio.sleep(0.5)
-        await event.delete()
     try:
         spam_chats.remove(chat_id)
     except Exception:
@@ -368,6 +405,8 @@ async def banavot(event):
     except UserNotParticipantError:
         pass
     spam_chats.append(chat_id)
+    with contextlib.suppress(Exception):
+        await event.delete()
     async for usr in zedub.iter_participants(chat_id):
         if not chat_id in spam_chats:
             break
@@ -378,7 +417,32 @@ async def banavot(event):
             usrtxt = f"حظر {idofuser}"
         await zedub.send_message(chat_id, usrtxt)
         await asyncio.sleep(0.5)
+    try:
+        spam_chats.remove(chat_id)
+    except Exception:
+        pass
+
+@zedub.zed_cmd(pattern=f"{TRDALL}$", groups_only=True)
+async def banavot(event):
+    chat_id = event.chat_id
+    is_admin = False
+    try:
+        await zedub(GetParticipantRequest(event.chat_id, event.sender_id))
+    except UserNotParticipantError:
+        pass
+    spam_chats.append(chat_id)
+    with contextlib.suppress(Exception):
         await event.delete()
+    async for usr in zedub.iter_participants(chat_id):
+        if not chat_id in spam_chats:
+            break
+        username = usr.username
+        usrtxt = f"طرد @{username}"
+        if str(username) == "None":
+            idofuser = usr.id
+            usrtxt = f"طرد {idofuser}"
+        await zedub.send_message(chat_id, usrtxt)
+        await asyncio.sleep(0.5)
     try:
         spam_chats.remove(chat_id)
     except Exception:
@@ -393,6 +457,8 @@ async def banavot(event):
     except UserNotParticipantError:
         pass
     spam_chats.append(chat_id)
+    with contextlib.suppress(Exception):
+        await event.delete()
     async for usr in zedub.iter_participants(chat_id):
         if not chat_id in spam_chats:
             break
@@ -403,7 +469,6 @@ async def banavot(event):
             usrtxt = f"كتم {idofuser}"
         await zedub.send_message(chat_id, usrtxt)
         await asyncio.sleep(0.5)
-        await event.delete()
     try:
         spam_chats.remove(chat_id)
     except Exception:

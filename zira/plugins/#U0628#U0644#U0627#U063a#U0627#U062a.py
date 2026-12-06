@@ -97,7 +97,7 @@ async def spammer(event):
 
 @zedub.zed_cmd(pattern=f"{UNSPAM} ?(.*)",)
 async def spammer(event):
-    if gvarstatus("spamwork") is not None and gvarstatus("spamwork") == "true":
+    if gvarstatus("spamwork") is not None:
         delgvar("spamwork")
         return await edit_delete(event, "**- تم ايقـاف البلاغـات .. بنجـاح ✅**")
     return await edit_delete(event, "**- لايوجـد هنـاك بلاغـات لـ إيقافهـا ؟!**")

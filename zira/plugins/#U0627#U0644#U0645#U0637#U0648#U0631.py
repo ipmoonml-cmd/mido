@@ -18,7 +18,6 @@ plugin_category = "الادوات"
 
 LOGS = logging.getLogger(__name__)
 
-ZDEV = gvarstatus("sudoenable") or "true"
 
 ZelzalDV_cmd = (
     "ᯓ 𝗦𝗢𝗨𝗥𝗖𝗘 Mido - اوامــر المطـور المســاعد .\n\n"
@@ -62,6 +61,10 @@ async def _init() -> None:
 async def clear_sudo_list():
     Config.SUDO_USERS.clear()
     sql.del_collection("sudousers_list")
+    # مسح صلاحيات التحكم الممنوحة معها، حتى لا تعود تلقائياً
+    # عند رفع مطور جديد بعد مسح القائمة.
+    if sudo_enabled_cmds():
+        sqllist.del_keyword_list("sudo_enabled_cmds")
 
 
 def get_key(val):
@@ -69,7 +72,34 @@ def get_key(val):
         for cmd in value:
             if val == cmd:
                 return key
-    return None
+    return "أوامر أخرى"
+
+
+
+# مفاتيح البلجنات المستثناة من التحكم الآمن (أوامر خطيرة/إدارية).
+# تُقرأ بـ .get لأن بعضها بلا ملف أصلاً (التحديث/الاغاني) أو بلا
+# command= مسجّل (الاوامر/الفارات) فلا يوجد له مفتاح في PLG_INFO،
+# ولو استُخدم PLG_INFO[...] المباشر لانهار `.تحكم آمن` بـ KeyError.
+UNSAFE_PLG_KEYS = (
+    "botcontrols",
+    "الوقتي",
+    "التحديث",
+    "الاوامر",
+    "الادمن",
+    "الحمايه",
+    "الاغاني",
+    "المجموعه",
+    "النظام",
+    "الفارات",
+    "المطور",
+)
+
+
+def _unsafe_cmds():
+    cmds = []
+    for key in UNSAFE_PLG_KEYS:
+        cmds += PLG_INFO.get(key, [])
+    return cmds + ["gauth", "greset"]
 
 
 @zedub.zed_cmd(
@@ -88,12 +118,17 @@ async def chat_blacklist(event):
         if gvarstatus("sudoenable") is not None:
             return await edit_or_reply(event, "**- وضـع المطــور فـي وضـع التفعيـل مسبقــاً ✓**")
         addgvar("sudoenable", "true")
-        return await edit_or_reply(event, "**⎉╎تـم تفعـيل وضـع المطــور المسـاعـد .. بنجــاح✓**\n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido انتظـر  ▬▭ ...**")
+        msg = await edit_or_reply(event, "**⎉╎تـم تفعـيل وضـع المطــور المسـاعـد .. بنجــاح✓**\n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido انتظـر  ▬▭ ...**")
+        await event.client.reload(msg)
+        return
+
     if input_str == "تعطيل":
         if gvarstatus("sudoenable") is None:
             return await edit_or_reply(event, "**- وضـع المطــور فـي وضـع التعطيـل مسبقــاً ✓**")
         delgvar("sudoenable")
-        return await edit_or_reply(event, "**⎉╎تـم تعطيـل وضـع المطــور المسـاعـد .. بنجــاح✓**\n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido انتظـر  ▬▭ ...**")
+        msg = await edit_or_reply(event, "**⎉╎تـم تعطيـل وضـع المطــور المسـاعـد .. بنجــاح✓**\n**⎉╎يتم الان اعـادة تشغيـل بـوت Mido انتظـر  ▬▭ ...**")
+        await event.client.reload(msg)
+        return
 
 
 @zedub.zed_cmd(
@@ -195,12 +230,15 @@ async def _(event):
         )
     result = "**•❐• قائمــة مـطـورين البــوت الخـاص بـك مـن Mido :**\n\n"
     for chat in sudochats:
-        result += f"**🧑🏻‍💻╎المطــور :** {mentionuser(sudousers[str(chat)]['chat_name'],sudousers[str(chat)]['chat_id'])}\n\n"
-        result += f"**- تـم رفعـه بتـاريـخ :** {sudousers[str(chat)]['date']}\n\n"
+        info = sudousers.get(str(chat)) or {}
+        chat_name = info.get("chat_name") or str(chat)
+        chat_date = info.get("date") or "غير معروف"
+        result += f"**🧑🏻‍💻╎المطــور :** {mentionuser(chat_name, chat)}\n\n"
+        result += f"**- تـم رفعـه بتـاريـخ :** {chat_date}\n\n"
     await edit_or_reply(event, result)
 
 
-@zedub.zed_cmd(pattern="حذف_المطورين")
+@zedub.zed_cmd(pattern=r"حذف(?:_المطورين| فار المطورين|_فار_المطورين)$")
 async def _(event):
     await clear_sudo_list()
     output = f"**⎉╎تـم حـذف المطورين .. بنجـاح 🗑**\n"
@@ -235,28 +273,18 @@ async def _(event):  # sourcery no-metrics
     "To enable cmds for sudo users."
     input_str = event.pattern_match.group(2)
     errors = ""
+    notes = ""
     sudocmds = sudo_enabled_cmds()
     if not input_str:
-        return
+        return await edit_or_reply(
+            event,
+            "**⎉╎استخـدم :** `.تحكم كامل` أو `.تحكم آمن` أو `.تحكم` + اسم الأمر .. مثال `.تحكم ايدي`",
+        )
     input_str = input_str.split()
     if input_str[0] == "آمن":
         zedevent = await edit_or_reply(event, "**⎉╎تـم تفعيـل التحكـم للمطـوريـن لـ الاوامـر الآمـنـه .. بنجـاح🧑🏻‍💻✅**")
         totalcmds = CMD_INFO.keys()
-        flagcmds = (
-            PLG_INFO["botcontrols"]
-            + PLG_INFO["الوقتي"]
-            + PLG_INFO["التحديث"]
-            + PLG_INFO["الاوامر"]
-            + PLG_INFO["الادمن"]
-            + PLG_INFO["الحمايه"]
-            + PLG_INFO["الاغاني"]
-            + PLG_INFO["المجموعه"]
-            + PLG_INFO["النظام"]
-            + PLG_INFO["الفارات"]
-            + PLG_INFO["المطور"]
-            + ["gauth"]
-            + ["greset"]
-        )
+        flagcmds = _unsafe_cmds()
         loadcmds = list(set(totalcmds) - set(flagcmds))
         if len(sudocmds) > 0:
             sqllist.del_keyword_list("sudo_enabled_cmds")
@@ -285,7 +313,7 @@ async def _(event):  # sourcery no-metrics
             if cmd not in CMD_INFO:
                 errors += f"**⎉╎عـذراً .. لايـوجـد امـر بـ اسـم** `{cmd}` **فـي السـورس**\n"
             elif cmd in sudocmds:
-                errors += f"**⎉╎تـم تفعيـل التحكـم بـ امـر** `{cmd}` \n**⎉╎لجميـع مطـوريـن البـوت .. بنجـاح🧑🏻‍💻✅**\n"
+                notes += f"**⎉╎الأمـر** `{cmd}` **تحكمـه مفعّـل بالفعـل للمطـوريـن ✓**\n"
             else:
                 loadcmds.append(cmd)
     for cmd in loadcmds:
@@ -296,6 +324,8 @@ async def _(event):  # sourcery no-metrics
     )
     if errors != "":
         output += "\n**- خطــأ :**\n" + errors
+    if notes != "":
+        output += "\n**- ملاحظـة :**\n" + notes
     msg = await edit_or_reply(zedevent, output)
     await event.client.reload(msg)
 
@@ -326,10 +356,12 @@ async def _(event):  # sourcery no-metrics
     "To disable cmds for sudo users."
     input_str = event.pattern_match.group(2)
     errors = ""
+    notes = ""
     sudocmds = sudo_enabled_cmds()
     if not input_str:
         return await edit_or_reply(
-            event, "__Which command should I disable for sudo users . __"
+            event,
+            "**⎉╎حدد الأمـر اللي عايـز توقـف التحكـم فيـه .. مثـال** `.ايقاف تحكم ايدي` **أو** `.ايقاف تحكم كامل`",
         )
     input_str = input_str.split()
     if input_str[0] == "كامل" or input_str[0] == "الكل":
@@ -341,21 +373,7 @@ async def _(event):  # sourcery no-metrics
         zedevent = await edit_or_reply(
             event, "**⎉╎تـم تعطيـل التحكـم للمطـوريـن لـ الاوامـر الآمـنـه .. بنجـاح🧑🏻‍💻✅**"
         )
-        flagcmds = (
-            PLG_INFO["botcontrols"]
-            + PLG_INFO["الوقتي"]
-            + PLG_INFO["التحديث"]
-            + PLG_INFO["الاوامر"]
-            + PLG_INFO["الادمن"]
-            + PLG_INFO["الحمايه"]
-            + PLG_INFO["الاغاني"]
-            + PLG_INFO["المجموعه"]
-            + PLG_INFO["النظام"]
-            + PLG_INFO["الفارات"]
-            + PLG_INFO["المطور"]
-            + ["gauth"]
-            + ["greset"]
-        )
+        flagcmds = _unsafe_cmds()
     elif input_str[0] == "ملف":
         zedevent = event
         input_str.remove("ملف")
@@ -374,7 +392,7 @@ async def _(event):  # sourcery no-metrics
             if cmd not in CMD_INFO:
                 errors += f"**⎉╎عـذراً .. لايـوجـد امـر بـ اسـم** `{cmd}` **فـي السـورس**\n"
             elif cmd not in sudocmds:
-                errors += f"**⎉╎تـم تعطيـل التحكـم بـ امـر** `{cmd}` \n**⎉╎لجميـع مطـوريـن البـوت .. بنجـاح🧑🏻‍💻✅**\n"
+                notes += f"**⎉╎الأمـر** `{cmd}` **تحكمـه معطّـل بالفعـل للمطـوريـن ✓**\n"
             else:
                 flagcmds.append(cmd)
     count = 0
@@ -388,6 +406,8 @@ async def _(event):  # sourcery no-metrics
     )
     if errors != "":
         output += "\n**- خطــأ :**\n" + errors
+    if notes != "":
+        output += "\n**- ملاحظـة :**\n" + notes
     msg = await edit_or_reply(zedevent, output)
     await event.client.reload(msg)
 
