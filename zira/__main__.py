@@ -35,6 +35,7 @@ from .core.loop import close_loop, get_loop  # noqa: E402
 from .core.session import SESSION_LOCK, zedub  # noqa: E402
 from .utils import autoname, autovars, mybot, saves  # noqa: E402
 from .utils import add_bot_to_logger_group, load_plugins, setup_bot, startupmessage, verifyLoggerGroup  # noqa: E402
+from .utils.loggroups import ensure_log_groups_startup  # noqa: E402
 
 LOGS = logging.getLogger("Mido")
 cmdhr = Config.COMMAND_HAND_LER
@@ -84,6 +85,7 @@ except Exception as e:
 
 
 async def startup_process():
+    await ensure_log_groups_startup(zedub)
     await verifyLoggerGroup()
     await load_plugins("plugins")
     await load_plugins("assistant")

@@ -6,7 +6,7 @@ from telethon.tl.functions.channels import (
 from telethon.tl.functions.messages import ExportChatInviteRequest
 
 
-async def create_supergroup(group_name, client, botusername, descript, photo):
+async def create_supergroup(group_name, client, botusername, descript, photo=None):
     try:
         result = await client(
             CreateChannelRequest(

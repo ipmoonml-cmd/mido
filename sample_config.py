@@ -61,6 +61,13 @@ class Config(object):
         or "8653540719:AAEmZ0luCvkf5GCRdIj43IpOJZif-MufPDs"
     )
     TG_BOT_USERNAME = os.environ.get("TG_BOT_USERNAME") or "@eiehevjebot"
+
+    # ── Railway self-update (see RAILWAY.md) ─────────────────────────────
+    # Account API token + service/environment ids. Env-only: the token
+    # gives full account access, so it must NEVER be baked into the repo.
+    RAILWAY_TOKEN = os.environ.get("RAILWAY_TOKEN", None)
+    RAILWAY_SERVICE_ID = os.environ.get("RAILWAY_SERVICE_ID", None)
+    RAILWAY_ENVIRONMENT_ID = os.environ.get("RAILWAY_ENVIRONMENT_ID", None)
     # get this value from http://www.timezoneconverter.com/cgi-bin/findzone.tzc
     TZ = os.environ.get("TZ", "Asia/Baghdad")
     # set this with required Mido repo link
