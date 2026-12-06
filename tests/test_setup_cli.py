@@ -185,10 +185,14 @@ class TestSessionsCommand:
 
 
 class TestCheckCommand:
-    def test_reports_missing_credentials(self, project, capsys):
+    def test_reports_problems_in_empty_project(self, project, capsys):
+        # Credentials now have baked-in defaults in sample_config.py, so an
+        # empty project fails on the missing plugins folder instead of on
+        # missing credentials.
         assert setup_cli.main(["check"]) == 1
         out = capsys.readouterr().out
-        assert "غير مضبوط" in out
+        assert "مجلد الملحقات" in out
+        assert "غير مضبوط" not in out
 
     def test_passes_on_a_minimal_complete_project(self, project, session_factory, capsys):
         (project / "zira" / "plugins").mkdir(parents=True)

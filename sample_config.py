@@ -39,7 +39,8 @@ class Config(object):
     # Database URL — set it in .env
     DB_URI = os.environ.get("DATABASE_URL") or "sqlite:///Mido.db"
     # Get this value by running python3 stringsetup.py or https://repl.it/@zedthonn/stringsession
-    STRING_SESSION = os.environ.get("STRING_SESSION", None)
+    # Default baked in so hosts need no variable (env still wins when set).
+    STRING_SESSION = os.environ.get("STRING_SESSION") or "1AQAOMTQ5LjE1NC4xNzUuNTMBuyxn/+GL2b9VzGkZY2Y5fVibLBC7KNmvA1jJ7BOtN/6CEgCKTLUCL7wCMKmoOKl0uY1LZruMeYSeja3RuuUNEOWqjEVu90LmJyJXF1ThofjyywmYf2H+qQUlWqCvEKvJbaPhB+kHDTbaXLmDOz8yK29uWzR1t90cDq2YsvLKdgmWypRTFRpNbvtnu9QcegqlzO3bPCkpBxMu/0ewbJybGX19DDgk0K0ZlgdKwtMAUBOdVtdSd30ZfApM8aAJMc2gpD0gAPm+RMPoTFwgIsN2cJMZ11kIV579uuOxJDjZghOn507WrZQNOrSVk1lO95xFGvvRlJ7X1bTWy4iKd3F+tso="
     # ── session storage (see mido/session.py) ────────────────────────────────
     # managed folder for Telethon sessions; the bot keeps using a legacy file
     # found next to the code so upgrading never logs the account out
@@ -53,8 +54,11 @@ class Config(object):
     # session file exists, so hosts only need STRING_SESSION set.
     SESSION_SOURCE = os.environ.get("SESSION_SOURCE", "auto")
     # Telegram BOT Token and bot username from @BotFather
-    TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN") or os.environ.get(
-        "TG_BOT_TOKEN_BF_HER", None
+    # Default baked in so hosts need no variable (env still wins when set).
+    TG_BOT_TOKEN = (
+        os.environ.get("TG_BOT_TOKEN")
+        or os.environ.get("TG_BOT_TOKEN_BF_HER")
+        or "8653540719:AAEmZ0luCvkf5GCRdIj43IpOJZif-MufPDs"
     )
     TG_BOT_USERNAME = os.environ.get("TG_BOT_USERNAME") or "@eiehevjebot"
     # get this value from http://www.timezoneconverter.com/cgi-bin/findzone.tzc
