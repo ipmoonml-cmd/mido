@@ -54,6 +54,18 @@ _source = session_source(
     file_exists=user_session.exists,
 )
 
+# SESSION_SOURCE=string means: session only, never phone/code login.
+# If no STRING_SESSION is configured, fail fast instead of silently
+# falling back to a file session (which would prompt for a phone number).
+if (getattr(Config, "SESSION_SOURCE", None) or "auto").strip().lower() == "string" and not getattr(
+    Config, "STRING_SESSION", None
+):
+    print(
+        "✘ SESSION_SOURCE=string لكن STRING_SESSION مش موجود في .env — "
+        "البوت مش هيطلب رقم هاتف ولا كود. حط سيشن الحساب في STRING_SESSION الأول."
+    )
+    sys.exit(1)
+
 if _source == "string":
     session = bothseesion(Config.STRING_SESSION, LOGS)
     LOGS.info("⌔ جلسة المستخدم: STRING_SESSION (نصية)")

@@ -1,7 +1,9 @@
 # Fly.io deployment for the Mido userbot
 # Deploy with: flyctl launch --no-public-ips (or import this repo in flyctl)
 # Then set the secrets (never commit them):
-#   flyctl secrets set API_ID=... API_HASH=... BOT_TOKEN=... DATABASE_URL="sqlite:///./Mido.db"
+#   flyctl secrets set API_ID=... API_HASH=... BOT_TOKEN=... DATABASE_URL="sqlite:///./Mido.db" STRING_SESSION=... SESSION_SOURCE=string
+# (STRING_SESSION = سيشن حساب الشخص اللي البوت هيشتغل عليه؛ SESSION_SOURCE=string
+#  عشان البوت يشتغل بالسيشن بس ويرفض يشتغل لو السيشن مش موجود، بدل ما يطلب رقم وكود)
 # And create the volume once: flyctl volumes create mido_data --size 1 --region iad
 # The bot is a worker (no public web service), so it stays running.
 

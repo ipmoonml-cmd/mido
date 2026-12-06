@@ -26,6 +26,7 @@
    - `APP_ID`
    - `API_HASH`
    - `STRING_SESSION`
+   - `SESSION_SOURCE` = `string` (عشان البوت يشتغل بالسيشن بس، ولو السيشن مش موجود يرفض يشتغل بدل ما يطلب رقم وكود)
    - `TG_BOT_TOKEN`
    - `TG_BOT_USERNAME`
    - `OWNER_ID`
