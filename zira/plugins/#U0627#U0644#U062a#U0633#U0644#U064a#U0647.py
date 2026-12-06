@@ -862,6 +862,30 @@ async def _(event):
         await zed.edit(animation_chars[i % 12])
 
 
+@zedub.zed_cmd(pattern="اتصل$")
+async def _(event):
+    animation_interval = 0.7
+    animation_ttl = range(12)
+    zed = await edit_or_reply(event, "📱 جاري الاتصال...")
+    animation_chars = [
+        "📱 جاري الاتصال...",
+        "📱 ☎️ ترررن...",
+        "📱 ☎️ ترررن ترررن...",
+        "📱 ☎️ ترررن ترررن ترررن...",
+        "📞 تم الرد ✅",
+        "📞 ألو.. مين؟",
+        "📞 ألو.. ألو.. سامعني؟ 🎙️",
+        "📞 أيوه أنا.. كنت عايزك في موضوع 😄",
+        "📞 طيب خلاص.. هكلمك بعدين 👋",
+        "📞 سلام 👋",
+        "📵 تم إنهاء المكالمة",
+        "📵 انتهت المكالمة — المدة: 00:07 ⏱️",
+    ]
+    for i in animation_ttl:
+        await asyncio.sleep(animation_interval)
+        await zed.edit(animation_chars[i % 12])
+
+
 @zedub.zed_cmd(pattern="شنو$")
 async def _(event):
     animation_interval = 0.8
