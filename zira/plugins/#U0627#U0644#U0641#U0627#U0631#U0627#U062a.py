@@ -307,6 +307,81 @@ async def variable(event):
 
 
 # Copyright (C) 2022 Mido . All Rights Reserved
+@zedub.zed_cmd(pattern=r"اضف صور[ةه] (.*)")
+async def variable(event):
+    """إضافة صور الكلايش (الحماية - الفحص - الوقتي - ...) بالرد على صورة.
+
+    كان الأمر معلن في القوائم بس مالهوش هاندلر أصلاً، فـ `.اضف صورة الوقتي`
+    ماكانش بيعمل أي حاجة وماحدش كان يقدر يضبط صورة الوقتي.
+    """
+    input_str = event.pattern_match.group(1).strip()
+    PIC_VARS = {
+        "الوقتي": "DIGITAL_PIC",
+        "صوره الوقتي": "DIGITAL_PIC",
+        "صورة الوقتي": "DIGITAL_PIC",
+        "الحماية": "pmpermit_pic",
+        "الحمايه": "pmpermit_pic",
+        "صوره الحمايه": "pmpermit_pic",
+        "صورة الحمايه": "pmpermit_pic",
+        "الفحص": "ALIVE_PIC",
+        "صوره الفحص": "ALIVE_PIC",
+        "صورة الفحص": "ALIVE_PIC",
+        "البوت": "BOT_START_PIC",
+        "صوره البوت": "BOT_START_PIC",
+        "صورة البوت": "BOT_START_PIC",
+        "ستارت البوت": "BOT_START_PIC",
+        "الاوامر": "CMD_PIC",
+        "صوره الاوامر": "CMD_PIC",
+        "صورة الاوامر": "CMD_PIC",
+        "السورس": "ALIVE_PIC",
+        "صوره السورس": "ALIVE_PIC",
+        "صورة السورس": "ALIVE_PIC",
+        "الكتم": "PC_MUTE",
+        "صوره الكتم": "PC_MUTE",
+        "صورة الكتم": "PC_MUTE",
+        "الحظر": "PC_BANE",
+        "صوره الحظر": "PC_BANE",
+        "صورة الحظر": "PC_BANE",
+        "البلوك": "PC_BLOCK",
+        "صوره البلوك": "PC_BLOCK",
+        "صورة البلوك": "PC_BLOCK",
+    }
+    variable = PIC_VARS.get(input_str)
+    if variable is None:
+        return await edit_or_reply(
+            event,
+            "**⎉╎عـذࢪاً .. لايوجـد هنالك فـار صورة بإسـم {} ؟!.. ارسـل (.اوامر الفارات) لـعرض قائمـة الفـارات**".format(
+                input_str
+            ),
+        )
+    reply = await event.get_reply_message()
+    if not reply or not reply.media:
+        return await edit_or_reply(event, "**⎉╎قم بالـرد ع صورة او ميديا أولاً ؟!**")
+    zed = await edit_or_reply(event, "**⎉╎جـاري اضـافة الصـورة الـى بـوتك ...**")
+    try:
+        downloaded_file_name = await event.client.download_media(reply, Config.TEMP_DIR)
+    except Exception as e:
+        return await zed.edit(f"**- خطـأ أثناء تحميل الميديا : **\n`{e}`")
+    if not downloaded_file_name:
+        return await zed.edit("**⎉╎عـذࢪاً .. لم أستطع تحميل الميديا ؟!**")
+    if downloaded_file_name.endswith(".webp"):
+        resize_image(downloaded_file_name)
+    try:
+        media_urls = upload_file(downloaded_file_name)
+    except exceptions.TelegraphException as exc:
+        os.remove(downloaded_file_name)
+        return await zed.edit(f"**- خطـأ أثناء رفع الصورة : **\n`{exc}`")
+    os.remove(downloaded_file_name)
+    url = f"https://telegra.ph{media_urls[0]}"
+    addgvar(variable, url)
+    await zed.edit(
+        "**⎉╎تم اضـافة صورة {} بنجـاح ☑️**\n**⎉╎الرابـط : ** [اضغـط هنـا]({})".format(
+            input_str, url
+        )
+    )
+
+
+# Copyright (C) 2022 Mido . All Rights Reserved
 @zedub.zed_cmd(pattern=r"حذف فار(?:\s|$)([\s\S]*)")
 async def variable(event):
     input_str = event.text[9:]
