@@ -60,7 +60,7 @@ class Config(object):
         or os.environ.get("TG_BOT_TOKEN_BF_HER")
         or "8653540719:AAEmZ0luCvkf5GCRdIj43IpOJZif-MufPDs"
     )
-    TG_BOT_USERNAME = os.environ.get("TG_BOT_USERNAME") or "@eiehevjebot"
+    TG_BOT_USERNAME = os.environ.get("TG_BOT_USERNAME") or "@jjrbrbot"
 
     # ── Railway self-update (see RAILWAY.md) ─────────────────────────────
     # Account API token + service/environment ids. Env-only: the token
