@@ -57,10 +57,13 @@ def test_conflicting_packages_live_in_the_no_deps_file():
 
     main = names(REQUIREMENTS)
     no_deps = names(NO_DEPS)
-    # Dec 2026: the --no-deps split is gone — googletrans (the only package
-    # that needed it) was replaced by deep-translator, which installs normally.
-    # The nodeps file stays as documentation, with no active pins.
-    assert no_deps == [], "requirements-nodeps.txt must have no active pins"
+    # Dec 2026: the --no-deps split is back for ONE package. moviepy 2.2.1
+    # caps pillow<12 in its metadata, but Python 3.15 needs Pillow 13 (the
+    # first Pillow with cp315 wheels), so a normal resolve fails. moviepy
+    # works fine with Pillow 13 at runtime (verified), so it installs with
+    # --no-deps to skip the metadata check. Nothing else may live here.
+    assert no_deps == ["moviepy"], f"requirements-nodeps.txt must hold only moviepy, got {no_deps}"
+    assert "moviepy" not in main
     assert "deep-translator" in main
 
 

@@ -6,6 +6,13 @@
 #
 #  Why this file exists
 #  --------------------
+#  * moviepy==2.2.1 — its metadata caps pillow<12, but Python 3.15 needs
+#    Pillow 13 (the first Pillow with cp315 wheels), so a normal resolve
+#    fails. Runtime-verified compatible with Pillow 13 (ColorClip/ImageClip/
+#    resize + full pytest green, Dec 2026), so it installs here with
+#    --no-deps to skip the metadata check.
+moviepy==2.2.1
+
 #  * As of Dec 2026 this file is EMPTY on purpose: the only package that used
 #    to live here, googletrans 4.0.0rc1, was removed. It cannot even be
 #    imported with the modern httpcore 1.x the rest of the stack installs
