@@ -244,7 +244,7 @@ def test_docs_cover_the_official_commands():
     # the paste-able one-liners are documented for both situations: the public
     # (token-free) one is primary, and START-HERE also carries the private-repo
     # variant with the secure token prompt
-    public = "irm https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1"
+    public = "irm https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1"
     assert public in text
     assert public in readme
     start_here = START_HERE.read_text(encoding="utf-8-sig")

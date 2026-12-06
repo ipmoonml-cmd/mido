@@ -14,7 +14,7 @@ Windows 10/11) بحيث يعمل البوت بالكامل: المكتبات →
 انسخ السطر التالي والصقه في PowerShell على السيرفر (المستودع عام، فلا حاجة لأي توكن):
 
 ```powershell
-irm https://raw.githubusercontent.com/10Mohammed1/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
+irm https://raw.githubusercontent.com/ipmoonml-cmd/mido/main/Mido-OneClick.ps1 -OutFile "$env:TEMP\Mido-OneClick.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Mido-OneClick.ps1"
 ```
 
 > لو أُعيد المستودع إلى خاص، فالمشغّل يطلب توكن GitHub تلقائيًا عند فشل التنزيل المباشر —
@@ -84,7 +84,7 @@ powershell -ExecutionPolicy Bypass -File .\Mido-RDP-Install.ps1 -Mode Install
 
 ```powershell
 -RepositoryDir "D:\Mido"     # مكان المشروع (الافتراضي %USERPROFILE%\Mido)
--RepoUrl "https://github.com/10Mohammed1/mido.git"
+-RepoUrl "https://github.com/ipmoonml-cmd/mido.git"
 -Branch "main"
 -SessionFile "C:\path\to\old_pc.session"   # استيراد جلسة من جهاز آخر قبل الدخول
 -PythonVersion "3.13"                      # لو احتجت نسخة محددة
