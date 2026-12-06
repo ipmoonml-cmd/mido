@@ -129,7 +129,9 @@ def session_source(
 ) -> str:
     """Decide whether the user client runs on ``"file"`` or ``"string"``.
 
-    Precedence (``SESSION_SOURCE`` environment variable, default ``auto``):
+    Precedence (``SESSION_SOURCE`` environment variable, default ``auto`` —
+    setting it is optional: ``auto`` already uses ``STRING_SESSION`` when
+    no session file exists, so on a host only ``STRING_SESSION`` is needed):
 
     * ``file``   → always use the on-disk Telethon session,
     * ``string`` → always use ``STRING_SESSION`` when it is set,

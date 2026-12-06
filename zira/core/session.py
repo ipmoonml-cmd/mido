@@ -57,12 +57,35 @@ _source = session_source(
 # SESSION_SOURCE=string means: session only, never phone/code login.
 # If no STRING_SESSION is configured, fail fast instead of silently
 # falling back to a file session (which would prompt for a phone number).
+# SESSION_SOURCE itself is optional: with the default ("auto") the bot
+# already uses STRING_SESSION when no session file exists, so on a host
+# only STRING_SESSION + TG_BOT_TOKEN have to be set.
 if (getattr(Config, "SESSION_SOURCE", None) or "auto").strip().lower() == "string" and not getattr(
     Config, "STRING_SESSION", None
 ):
     print(
         "✘ SESSION_SOURCE=string لكن STRING_SESSION مش موجود في .env — "
         "البوت مش هيطلب رقم هاتف ولا كود. حط سيشن الحساب في STRING_SESSION الأول."
+    )
+    sys.exit(1)
+
+# No session anywhere (no file, no STRING_SESSION) and no terminal to ask
+# for a phone number (e.g. on Railway/Docker): fail fast with a clear
+# message instead of prompting for a phone number that can never arrive
+# (Telethon would crash with EOFError).
+try:
+    _stdin_is_tty = bool(sys.stdin and sys.stdin.isatty())
+except Exception:
+    _stdin_is_tty = False
+if (
+    _source == "file"
+    and not user_session.exists
+    and not getattr(Config, "STRING_SESSION", None)
+    and not _stdin_is_tty
+):
+    print(
+        "✘ مفيش سيشن خالص (لا ملف ولا STRING_SESSION) ومفيش ترمينال يطلب رقم هاتف — "
+        "حط سيشن الحساب في STRING_SESSION الأول."
     )
     sys.exit(1)
 

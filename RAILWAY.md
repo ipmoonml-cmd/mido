@@ -21,15 +21,10 @@
 1. اعمل حساب على https://railway.app — سجّل دخول بجيت هاب.
 2. **New Project ← Deploy from GitHub repo** ← اختار `ipmoonml-cmd/mido`.
    المستودع خاص، فـ Railway هيطلب إذن الوصول لجيت هاب — وافق عليه.
-3. افتح **Variables** وحط القيم دي (انسخها من ملف `.env` المحلي بتاعك —
-   القيم دي أسرار، مش موجودة في الكود ولا في المستودع):
-   - `APP_ID`
-   - `API_HASH`
-   - `STRING_SESSION`
-   - `SESSION_SOURCE` = `string` (عشان البوت يشتغل بالسيشن بس، ولو السيشن مش موجود يرفض يشتغل بدل ما يطلب رقم وكود)
-   - `TG_BOT_TOKEN`
-   - `TG_BOT_USERNAME`
-   - `OWNER_ID`
+3. افتح **Variables** وحط متغيرين بس (القيم دي أسرار، مش موجودة في الكود ولا في المستودع):
+   - `STRING_SESSION` (سيشن حساب الشخص التاني)
+   - `TG_BOT_TOKEN` (توكن البوت المساعد)
+   - الباقي (`APP_ID` و`API_HASH` و`TG_BOT_USERNAME` و`OWNER_ID`) ليهم قيم افتراضية في الكود، و`SESSION_SOURCE` مش محتاج يتضاف خالص — البوت بيستخدم السيشن لوحده تلقائيًا، ولو السيشن مش موجود بيرفض يشتغل بدل ما يطلب رقم وكود.
 4. اعمل **Deploy**. Railway هيبني بالـ `Dockerfile` الموجود هنا
    (بينزّل ffmpeg و ImageMagick وكل مكتبات `requirements.txt`)
    ويشغّل `python3 -m zira`.

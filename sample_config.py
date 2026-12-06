@@ -49,6 +49,8 @@ class Config(object):
     # assistant-bot session file name (without .session)
     BOT_SESSION_NAME = os.environ.get("BOT_SESSION_NAME", "ZedTgbot")
     # auto | file | string   (auto = file session when present, else STRING_SESSION)
+    # Optional: the default ("auto") already uses STRING_SESSION when no
+    # session file exists, so hosts only need STRING_SESSION set.
     SESSION_SOURCE = os.environ.get("SESSION_SOURCE", "auto")
     # Telegram BOT Token and bot username from @BotFather
     TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN") or os.environ.get(
