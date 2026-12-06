@@ -683,7 +683,7 @@ async def pic_gifcmd(event):
             os.remove(i)
 
 
-@zedub.zed_cmd(pattern="متحرك ?([0-9.]+)?$")
+@zedub.zed_cmd(pattern="ل?متحرك ?([0-9.]+)?$")
 async def _(event):
     reply = await event.get_reply_message()
     mediatype = media_type(event)

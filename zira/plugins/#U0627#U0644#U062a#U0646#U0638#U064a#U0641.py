@@ -189,13 +189,24 @@ async def purge_to(event):
     except Exception as e:
         await edit_delete(event, f"**- خطـأ :**\n`{e}`")
 
-@zedub.zed_cmd(pattern="حذف رسائلي")
+@zedub.zed_cmd(pattern=r"حذف رسائلي(?:\s|$)([\s\S]*)")
 async def purgeme(event):
-    message = event.text
-    if message:
-        count = int(message[12:])
+    rest = (event.pattern_match.group(1) or "").strip()
+    if rest:
+        try:
+            count = int(rest)
+        except ValueError:
+            return await edit_delete(
+                event,
+                "**- عـذراً .. العدد غير صحيح، استخدم `.حذف رسائلي` أو `.حذف رسائلي <عدد>`**",
+            )
+        if count < 1:
+            return await edit_delete(
+                event, "**- عـذراً .. العدد يجب أن يكون أكبر من صفر**"
+            )
+        count = min(count, 1000)
     else:
-        count = int(10000)
+        count = 10
     i = 1
     async for message in event.client.iter_messages(event.chat_id, from_user="me"):
         if i > count + 1:

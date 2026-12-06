@@ -51,6 +51,10 @@ NAUTO = gvarstatus("Z_NAUTO") or "(الاسم تلقائي|الاسم الوقت
 PAUTO = gvarstatus("Z_PAUTO") or "(البروفايل تلقائي|الصوره الوقتيه|الصورة الوقتية|صوره وقتيه|البروفايل)"
 BAUTO = gvarstatus("Z_BAUTO") or "(البايو تلقائي|البايو الوقتي|بايو وقتي|نبذه وقتيه|النبذه الوقتيه)"
 
+# كلمات بداية خيارات الوقتي المقبولة لاوامر الالغاء/الايقاف/الانهاء — أي مدخل آخر
+# (مثل "حظر" أو "ك عام" أو "كتم") يخص أمراً آخر فيجب تجاهله بصمت
+TIME_END_OPTS = ("البروفايل", "الصوره", "الصورة", "الاسم", "اسم", "البايو", "بايو", "النبذه", "النبذة")
+
 async def digitalpicloop():
     DIGITALPICSTART = gvarstatus("digitalpic") == "true"
     i = 0
@@ -190,6 +194,8 @@ async def _(event):
 async def _(event):  # sourcery no-metrics
     "To stop the functions of autoprofile plugin"
     input_str = event.pattern_match.group(1)
+    if not input_str.startswith(TIME_END_OPTS):
+        return
     if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")
@@ -236,6 +242,8 @@ async def _(event):  # sourcery no-metrics
 async def _(event):  # sourcery no-metrics
     "To stop the functions of autoprofile plugin"
     input_str = event.pattern_match.group(1)
+    if not input_str.startswith(TIME_END_OPTS):
+        return
     if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")
@@ -282,6 +290,8 @@ async def _(event):  # sourcery no-metrics
 async def _(event):  # sourcery no-metrics
     "To stop the functions of autoprofile plugin"
     input_str = event.pattern_match.group(1)
+    if not input_str.startswith(TIME_END_OPTS):
+        return
     if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")

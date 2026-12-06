@@ -599,7 +599,7 @@ Fun1_cmd = (
 )
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه1")
+@zedub.zed_cmd(pattern="تسليه1$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun1_cmd)
 
@@ -808,7 +808,7 @@ Fun2_cmd = (
 )
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه2")
+@zedub.zed_cmd(pattern="تسليه2$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun2_cmd)
 
@@ -1086,7 +1086,7 @@ Fun3_cmd = (
 )
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه3")
+@zedub.zed_cmd(pattern="تسليه3$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun3_cmd)
 
@@ -1513,7 +1513,7 @@ Fun4_cmd = (
 )
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه4")
+@zedub.zed_cmd(pattern="تسليه4$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun4_cmd)
 
@@ -1712,7 +1712,7 @@ Fun5_cmd = (
 )
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه5")
+@zedub.zed_cmd(pattern="تسليه5$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun5_cmd)
 
@@ -2122,7 +2122,7 @@ Fun6_cmd = (
 
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه6")
+@zedub.zed_cmd(pattern="تسليه6$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun6_cmd)
 
@@ -2559,7 +2559,7 @@ Fun7_cmd = (
 )
 
 
-@zedub.zed_cmd(pattern="تسليه7")
+@zedub.zed_cmd(pattern="تسليه7$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun7_cmd)
 
@@ -2786,7 +2786,7 @@ Fun8_cmd = (
 )
 
 
-@zedub.zed_cmd(pattern="تسليه8")
+@zedub.zed_cmd(pattern="تسليه8$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun8_cmd)
 
@@ -4239,6 +4239,160 @@ Fun9_cmd = (
 
 
 # Copyright (C) 2022 Mido . All Rights Reserved
-@zedub.zed_cmd(pattern="تسليه9")
+@zedub.zed_cmd(pattern="تسليه9$")
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, Fun9_cmd)
+
+
+# أوامر تسليه10 — حركات إيموجي جديدة (نفس أسلوب `.افكر` / `.متت`)
+@zedub.zed_cmd(pattern="ضحك$")
+async def _(event):
+    event = await edit_or_reply(event, ".🤣")
+    deq = deque(list("😂🤣😂🤣😂🤣"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+@zedub.zed_cmd(pattern="بكاء$")
+async def _(event):
+    event = await edit_or_reply(event, ".😢")
+    deq = deque(list("😢😭😢😭😢😭"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+@zedub.zed_cmd(pattern="جوعان$")
+async def _(event):
+    event = await edit_or_reply(event, ".🍔")
+    deq = deque(list("🍔🍕🍔🍕🍔🍕"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+@zedub.zed_cmd(pattern="غضب$")
+async def _(event):
+    event = await edit_or_reply(event, ".😡")
+    deq = deque(list("😡🤬😡🤬😡🤬"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+@zedub.zed_cmd(pattern="خجل$")
+async def _(event):
+    event = await edit_or_reply(event, ".😳")
+    deq = deque(list("😳🙈😳🙈😳🙈"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+@zedub.zed_cmd(pattern="تعبان$")
+async def _(event):
+    event = await edit_or_reply(event, ".😩")
+    deq = deque(list("😩😫😩😫😩😫"))
+    for _ in range(48):
+        await asyncio.sleep(0.1)
+        await event.edit("".join(deq))
+        deq.rotate(1)
+
+
+# معاني الأسماء — `.معاني` + اسم (كما في قائمة `.م11`)
+MAANI_NAMES = {
+    "محمد": "المحمود الخصال، المشكور، المُثنى عليه كثيراً",
+    "أحمد": "الأكثر حمداً، المستحق للثناء",
+    "علي": "الرفيع القدر، العالي الشأن",
+    "حسن": "الجميل الخَلق والخُلق",
+    "حسين": "تصغير حسن، الجميل",
+    "عمر": "مشتق من العمر والحياة، ويقال بمعنى المعمّر",
+    "خالد": "الباقي الدائم، الذي لا يفنى",
+    "يوسف": "اسم نبي الله، ويقال إن معناه الزيادة والعطاء",
+    "إبراهيم": "أبو الأمم، اسم نبي الله الخليل",
+    "مصطفى": "المختار والمصطفى من بين الناس",
+    "عبد الله": "العابد لله، خاضع لله وحده",
+    "عبد الرحمن": "العابد للرحمن",
+    "سعيد": "ذو الحظ السعيد والفرح",
+    "كريم": "السخي المعطاء، صاحب المروءة",
+    "طارق": "الآتي ليلاً، واسم نجم في السماء",
+    "سامي": "الرفيع العالي المكانة",
+    "فاطمة": "التي فُطمت عن الرضاع، وقيل الفاطمة من تفطم نفسها عن الشر",
+    "عائشة": "الحيّة ذات الحياة الطيبة",
+    "مريم": "المرأة العابدة، اسم أم النبي عيسى عليه السلام",
+    "خديجة": "المولودة قبل أوانها، اسم أول زوجات النبي ﷺ",
+    "آية": "العلامة والدليل، ومعجزة الله",
+    "سارة": "الأميرة، والسعيدة المسرورة",
+    "نور": "الضوء والهداية",
+    "هدى": "الهداية والرشد والطريق المستقيم",
+    "أمل": "الرجاء والتمني والطموح",
+    "سلمى": "السليمة الناجية من كل سوء",
+    "ليلى": "ظلمة الليل، واسم من أسماء الخمر (النشوة)",
+    "زينب": "الشجرة ذات الرائحة الطيبة، اسم بنت النبي ﷺ",
+    "رقية": "الترقي والرفعة، والرُّقية هي التعويذة",
+    "حبيبة": "المحبوبة، من كثر حب الناس لها",
+    "منى": "الأمنية والرغبة، وما يتمناه الإنسان",
+    "إيمان": "التصديق والاعتقاد بالقلب",
+    "جنى": "ما يُجنى من الثمر، والجنة وما فيها",
+    "ملاذ": "الملجأ والملتجأ الآمن",
+}
+
+@zedub.zed_cmd(pattern="معاني(?: |$)(.*)")
+async def maani_cmd(event):
+    """معنى الاسم — `.معاني` + اسم، أو بالرد على الشخص لمعرفة معنى اسمه."""
+    name = event.pattern_match.group(1)
+    name = name.strip() if name else ""
+    if not name:
+        reply = await event.get_reply_message()
+        if reply and reply.sender:
+            try:
+                sender = await reply.get_sender()
+                name = (sender.first_name or "").strip()
+            except Exception:
+                name = ""
+        if not name:
+            return await edit_or_reply(
+                event,
+                "**⎉╎اكتب الاسم بعد الأمر :** `.معاني` + الاسم\n**مثال :** `.معاني محمد`",
+            )
+    meaning = MAANI_NAMES.get(name)
+    if meaning is None:
+        # جرّب تبديل ة / ه في آخر الاسم
+        alt = name[:-1] + ("ة" if name.endswith("ه") else "ه") if name else name
+        meaning = MAANI_NAMES.get(alt)
+    if meaning is None:
+        return await edit_or_reply(
+            event,
+            f"**⎉╎معنى اسم {name} :**\n**- عذراً .. الاسم غير موجود في القائمة حالياً 😐**",
+        )
+    await edit_or_reply(
+        event, f"**⎉╎معنى اسم {name} :**\n**⌔╎{meaning}**"
+    )
+
+
+Fun10_cmd = (
+"**╮•❐ اوامـر تسليـه متحـركه 10 ⦂ **\n\n"
+
+"  •  `.الهند`\n\n"
+"  •  `.صاك`\n\n"
+"  •  `.ضحك`\n\n"
+"  •  `.بكاء`\n\n"
+"  •  `.جوعان`\n\n"
+"  •  `.غضب`\n\n"
+"  •  `.خجل`\n\n"
+"  •  `.تعبان`\n\n"
+
+"**- اضغـط ع الامـر لـ النسـخ"
+)
+
+
+# Copyright (C) 2022 Mido . All Rights Reserved
+@zedub.zed_cmd(pattern="تسليه10$")
+async def cmd(zelzallll):
+    await edit_or_reply(zelzallll, Fun10_cmd)

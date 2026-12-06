@@ -9,6 +9,7 @@ import csv
 import random
 import logging
 import glob
+import json
 import re
 
 from datetime import datetime
@@ -1182,9 +1183,33 @@ async def main(event):
         await zedub.send_message("me", "\n".join(alist))
 
 
-@zedub.zed_cmd(pattern="قيد (.*)")
+@zedub.zed_cmd(pattern="قيد(?: (.*))?$")
 async def _(event):
-    exe = event.text[5:]
+    exe = (event.pattern_match.group(1) or "").strip()
+    if not exe:
+        # .قيد بدون وسيط: عرض الاستخدام + الاقفال المفعّلة في هذه المجموعة
+        # (الاقفال محفوظة في gvar بالاسم locks_<chat_id> — انظر zira/plugins/القفل.py)
+        locks_raw = gvarstatus(f"locks_{event.chat_id}")
+        try:
+            locks = json.loads(locks_raw) if locks_raw else []
+        except Exception:
+            locks = []
+        if not isinstance(locks, list):
+            locks = []
+        locks_text = (
+            "\n".join(f"⪼ `{lock}` 🔒" for lock in locks)
+            if locks
+            else "**⎉╎لا توجد اقفال مفعّلة في هذه المجموعة**"
+        )
+        return await edit_or_reply(
+            event,
+            "**⎉╎تقييـد محتـوى المجموعـة**\n\n"
+            "**⎉╎الاستخـدام :** `.قيد <معرف المجموعة او القناة>`\n"
+            "**⎉╎مثال :** `.قيد @username`\n\n"
+            "**⎉╎الاقفـال المفعّلـة حاليـاً :**\n"
+            f"{locks_text}\n\n"
+            "**⎉╎لـ قفـل او فتـح قفـل :** `.قفل <النوع>` / `.فتح <النوع>`",
+        )
     try:
         result = await zedub(
             functions.messages.ToggleNoForwardsRequest(peer=exe, enabled=True)

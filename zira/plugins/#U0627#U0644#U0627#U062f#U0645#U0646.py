@@ -43,7 +43,7 @@ UNBAN_RIGHTS = ChatBannedRights(
 )
 
 zel_dev = (8737160202, 8767167097, 9071298105)
-KTMZ = gvarstatus("Z_KTM") or "كتم"
+KTMZ = gvarstatus("Z_KTM") or "ك عام"
 
 @zedub.zed_cmd(
     pattern=r"ح عام(?:\s|$)([\s\S]*)",
@@ -311,7 +311,7 @@ async def startgmute(event):
             await reply.forward_to(BOTLOG_CHATID)
 
 
-@zedub.zed_cmd(pattern=r"الغاء كتم(?:\s|$)([\s\S]*)")
+@zedub.zed_cmd(pattern=r"الغاء ك عام(?:\s|$)([\s\S]*)")
 async def endgmute(event):
     if event.is_private:
         await asyncio.sleep(0.5)

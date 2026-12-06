@@ -24,7 +24,7 @@ from ..sql_helper.global_collection import (
     get_collectionlist_items,
 )
 from ..core.managers import edit_delete, edit_or_reply
-from ..sql_helper.globals import addgvar, delgvar, gvarstatus
+from ..sql_helper.globals import Globals, SESSION, addgvar, delgvar, gvarstatus
 from ..helpers.functions import zedalive, check_data_base_heal_th, get_readable_time
 from ..helpers.utils import _zedutils, reply_id, parse_pre, checking, yaml_format, install_pip, get_user_from_event, _format
 from . import zedub, BOTLOG, BOTLOG_CHATID, mention, StartTime, zedversion
@@ -62,15 +62,24 @@ async def psu(event):
     boot_time_timestamp = psutil.boot_time()
     bt = datetime.fromtimestamp(boot_time_timestamp)
     softw += f"**⎉╎تاريـخ التنصيب : **\n**- التاريـخ 📋:**\t`{bt.day}/{bt.month}/{bt.year}`\n**- الـوقت ⏰:**\t`{bt.hour}:{bt.minute}`\n"
-    # CPU Cores
+    # CPU Cores (cpu_count may return None on some hosts)
     cpuu = "**- معلومات المعالـج :**\n"
-    cpuu += "**⎉╎الماديـه   :** `" + str(psutil.cpu_count(logical=False)) + "`\n"
-    cpuu += "**⎉╎الكليـه      :** `" + str(psutil.cpu_count(logical=True)) + "`\n"
-    # CPU frequencies
+    _physical_cores = psutil.cpu_count(logical=False)
+    cpuu += "**⎉╎الماديـه   :** `" + (str(_physical_cores) if _physical_cores is not None else "غير متوفر") + "`\n"
+    _total_cores = psutil.cpu_count(logical=True)
+    cpuu += "**⎉╎الكليـه      :** `" + (str(_total_cores) if _total_cores is not None else "غير متوفر") + "`\n"
+    # CPU frequencies (psutil.cpu_freq() returns None on some hosts, e.g. Railway,
+    # and its fields may individually be None too)
     cpufreq = psutil.cpu_freq()
-    cpuu += f"**⎉╎اعلـى تـردد    : ** `{cpufreq.max:.2f}Mhz`\n"
-    cpuu += f"**⎉╎اقـل تـردد    : ** `{cpufreq.min:.2f}Mhz`\n"
-    cpuu += f"**⎉╎التـردد الإفتـراضـي : ** `{cpufreq.current:.2f}Mhz`\n\n"
+    if cpufreq is None:
+        cpuu += "**⎉╎اعلـى تـردد    : ** `غير متوفر`\n"
+        cpuu += "**⎉╎اقـل تـردد    : ** `غير متوفر`\n"
+        cpuu += "**⎉╎التـردد الإفتـراضـي : ** `غير متوفر`\n\n"
+    else:
+        _freq = lambda v: f"{v:.2f}Mhz" if v is not None else "غير متوفر"
+        cpuu += f"**⎉╎اعلـى تـردد    : ** `{_freq(cpufreq.max)}`\n"
+        cpuu += f"**⎉╎اقـل تـردد    : ** `{_freq(cpufreq.min)}`\n"
+        cpuu += f"**⎉╎التـردد الإفتـراضـي : ** `{_freq(cpufreq.current)}`\n\n"
     # CPU usage
     cpuu += "**- استخدامات المعالج لكل وحده :**\n"
     for i, percentage in enumerate(psutil.cpu_percent(percpu=True)):
@@ -84,10 +93,15 @@ async def psu(event):
     memm += f"**⎉╎الفعليـه : ** `{get_size(svmem.available)}`\n"
     memm += f"**⎉╎المستخدمـه      : ** `{get_size(svmem.used)}`\n"
     memm += f"**⎉╎المتاحـه: ** `{svmem.percent}%`\n"
-    # Bandwidth Usage
+    # Bandwidth Usage (net_io_counters() may return None when no NIC is visible)
     bw = "**- استخدامات الرفـع والتحميـل :**\n"
-    bw += f"**⎉╎الرفـع  : ** `{get_size(psutil.net_io_counters().bytes_sent)}`\n"
-    bw += f"**⎉╎التحميـل : ** `{get_size(psutil.net_io_counters().bytes_recv)}`\n"
+    _net_io = psutil.net_io_counters()
+    if _net_io is None:
+        bw += "**⎉╎الرفـع  : ** `غير متوفر`\n"
+        bw += "**⎉╎التحميـل : ** `غير متوفر`\n"
+    else:
+        bw += f"**⎉╎الرفـع  : ** `{get_size(_net_io.bytes_sent)}`\n"
+        bw += f"**⎉╎التحميـل : ** `{get_size(_net_io.bytes_recv)}`\n"
     help_string = f"{str(softw)}\n"
     help_string += f"{str(cpuu)}\n"
     help_string += f"{str(memm)}\n"
@@ -437,39 +451,98 @@ async def _(event):
     else:
         event = await edit_or_reply(event, OUTPUT)
 
-"""
-@zedub.zed_cmd(pattern="فاراتي$")
+# ================================================================================================ #
+# =========================================فارات التنصيب============================================= #
+# ================================================================================================ #
+# .فاراتي يعرض فارات التنصيب (gvars من جدول globals) الآمنة فقط.
+# لا يُعرض أي متغير بيئة ولا أي سر أبداً — لا توكنات ولا جلسات ولا مفاتيح.
+
+_BLOCKED_GVAR_PARTS = (
+    "TOKEN",
+    "SESSION",
+    "KEY",
+    "SECRET",
+    "PASSWORD",
+    "HASH",
+    "AUTH",
+    "API_ID",
+    "API_HASH",
+    "STRING_SESSION",
+    "RAILWAY",
+    "BOT_TOKEN",
+    "OWNER_ID",
+)
+
+
+def _gvar_is_safe(variable, value):
+    """True only for harmless display/config vars (never secrets)."""
+    if any(part in str(variable).upper() for part in _BLOCKED_GVAR_PARTS):
+        return False
+    text = str(value).strip() if value is not None else ""
+    if not text:
+        return False
+    # قيمة تبدو كـ توكن/مفتاح: نص طويل بلا فراغات من حروف base64/hex فقط
+    if len(text) >= 40 and all(
+        c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=+/"
+        for c in text
+    ):
+        return False
+    if text.startswith("eyJ"):  # JWT
+        return False
+    return True
+
+
+@zedub.zed_cmd(
+    pattern="فاراتي$",
+    command=("فاراتي", plugin_category),
+    info={
+        "header": "لـ عرض فارات تنصيبك (الآمنة فقط — بدون أسرار)",
+        "الاستـخـدام": "{tr}فاراتي",
+    },
+)
 async def _(event):
+    "لـ عرض فارات تنصيبك الآمنة فقط"
     if event.fwd_from:
         return
-    cmd = "env"
-    eply_to_id = event.message.id
-    if event.reply_to_msg_id:
-        eply_to_id = event.reply_to_msg_id
-
-    process = await asyncio.create_subprocess_shell(
-        cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-    )
-    stdout, stderr = await process.communicate()
-    o = stdout.decode()
+    try:
+        rows = [
+            (row.variable, row.value)
+            for row in SESSION.query(Globals).order_by(Globals.variable).all()
+        ]
+    except Exception as e:
+        LOGS.error(e)
+        return await edit_or_reply(event, "**- عـذراً .. تعـذر جلـب الفـارات**")
+    finally:
+        SESSION.close()
+    lines = []
+    for variable, value in rows:
+        if not _gvar_is_safe(variable, value):
+            continue
+        safe_value = str(value).replace("`", "'")
+        lines.append(f"**• `{variable}` :** `{safe_value}`")
+    if not lines:
+        return await edit_or_reply(event, "**- لا توجـد فـارات آمنـة للعـرض**")
     OUTPUT = (
-        f"**[𝗦𝗢𝗨𝗥𝗖𝗘 Mido](tg://need_update_for_some_feature/) - فـارات تنصيبـك هـي:**\n\n\n{o}"
+        "**[𝗦𝗢𝗨𝗥𝗖𝗘 Mido](tg://need_update_for_some_feature/) - فـارات تنصيبـك :**\n\n"
+        + "\n".join(lines)
     )
     if len(OUTPUT) > Config.MAX_MESSAGE_SIZE_LIMIT:
+        eply_to_id = event.message.id
+        if event.reply_to_msg_id:
+            eply_to_id = event.reply_to_msg_id
         with io.BytesIO(str.encode(OUTPUT)) as out_file:
-            out_file.name = "env.text"
+            out_file.name = "vars.txt"
             await event.client.send_file(
                 event.chat_id,
                 out_file,
                 force_document=True,
                 allow_cache=False,
-                caption=cmd,
+                caption="**فـارات تنصيبـك**",
                 reply_to=eply_to_id,
             )
             await event.delete()
     else:
-        event = await edit_or_reply(event, OUTPUT)
-"""
+        await edit_or_reply(event, OUTPUT)
 
 @zedub.zed_cmd(pattern="السرعه$")
 async def _(event):

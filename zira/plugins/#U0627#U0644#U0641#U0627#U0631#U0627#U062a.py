@@ -112,6 +112,11 @@ ZelzalVP_cmd = (
 async def variable(event):
     input_str = event.pattern_match.group(1)
     reply = await event.get_reply_message()
+    if not reply or not reply.text:
+        return await edit_or_reply(
+            event,
+            "**⎉╎قم بالـرد ع نـص أولاً ؟!**\n**⎉╎الاستخدام :** `.اضف فار` + اسـم الفـار بالـرد ع النـص",
+        )
     vinfo = reply.text
     zed = await edit_or_reply(event, "**⎉╎جـاري اضـافة الفـار الـى بـوتك ...**")
     # All Rights Reserved for "Mido" "Mido الهيبـه"
@@ -304,6 +309,31 @@ async def variable(event):
         if input_str:
             return await zed.edit("**⎉╎عـذࢪاً .. لايوجـد هنالك فـار بإسـم {} ؟!.. ارسـل (.اوامر الفارات) لـعرض قائمـة الفـارات**".format(input_str))
         return await edit_or_reply(event, "**⎉╎عـذࢪاً .. لايوجـد هنالك فـار بإسـم {} ؟!.. ارسـل (.اوامر الفارات) لـعرض قائمـة الفـارات**".format(input_str))
+
+
+# Copyright (C) 2022 Mido . All Rights Reserved
+@zedub.zed_cmd(pattern=r"اضف (كليش[ةه] الايدي)$")
+async def add_zid_template(event):
+    """اسم مختصر للأمر `.اضف فار كليشة الايدي` — نفس الفعل بدون كلمة (فار).
+
+    هاندلر مستقل (وليس ديكوريتور مكدّس على نفس الدالة) لأن zed_cmd يسجّل
+    النمط من متغير عام REGEX_ يتغير مع كل استدعاء، فالتكديس كان سيسجّل
+    النمطين بنفس النمط الأخير ويكسر الأمر الأصلي.
+    """
+    reply = await event.get_reply_message()
+    if not reply or not reply.text:
+        return await edit_or_reply(
+            event,
+            "**⎉╎قم بالـرد ع الكليشـه أولاً ؟!**\n**⎉╎الاستخدام :** `.اضف كليشة الايدي` بالـرد ع الكليشـه",
+        )
+    vinfo = reply.text
+    zed = await edit_or_reply(event, "**⎉╎جـاري اضـافة الفـار الـى بـوتك ...**")
+    await asyncio.sleep(1.5)
+    if gvarstatus("ZID_TEMPLATE") is None:
+        await zed.edit("**⎉╎تم تغييـر كليشة الايدي بنجـاح ☑️**\n**⎉╎الكليشـة الجـديده** \n {} \n\n**⎉╎الان قـم بـ ارسـال الامـر ↶** `.ايدي` **لـ التحقـق مـن الكليشـة . .**".format(vinfo))
+    else:
+        await zed.edit("**⎉╎تم اضـافـة كليشة الايدي بنجـاح ☑️**\n**⎉╎الكليشـة المضـافه** \n {} \n\n**⎉╎الان قـم بـ ارسـال الامـر ↶** `.ايدي` **لـ التحقـق مـن الكليشـة . .**".format(vinfo))
+    addgvar("ZID_TEMPLATE", vinfo)
 
 
 # Copyright (C) 2022 Mido . All Rights Reserved

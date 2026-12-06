@@ -53,6 +53,12 @@ ZelzalPRO_cmd = (
 async def cmd(zelzallll):
     await edit_or_reply(zelzallll, ZelzalPRO_cmd)
 
+# Copyright (C) 2022 Mido . All Rights Reserved
+@zedub.zed_cmd(pattern="اوامر النشر$")
+async def broadcast_cmds(event):
+    """عرض قائمة أوامر النشر / الإذاعة — نفس نص `.الاذاعه`."""
+    await edit_or_reply(event, ZelzalPRO_cmd)
+
 @zedub.zed_cmd(pattern=f"للكروبات(?: |$)(.*)")
 async def gcast(event):
     zedthon = event.pattern_match.group(1)

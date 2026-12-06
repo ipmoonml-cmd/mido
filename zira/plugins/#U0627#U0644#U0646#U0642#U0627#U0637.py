@@ -37,13 +37,12 @@ ZelzalCoins_cmd = (
 @zedub.zed_cmd(pattern=r"بخشيش وعد(?:\s|$)([\s\S]*)")
 async def baqshis(event):
     global bahsees
+    if not event.is_group:
+        return await edit_or_reply(event, "**⎉╎ الامـر خاص بـ المجموعات فقـط ؟!**")
     await event.delete()
     if not bahsees:
         bahsees = True
-        if event.is_group:
-            await the_bahsees(event)
-        else:
-            await event.edit("**⎉╎ الامـر خاص بـ المجموعات فقـط ؟!**")
+        await the_bahsees(event)
 async def the_bahsees(event):
     await event.respond('بخشيش')
     await asyncio.sleep(660)
@@ -59,15 +58,15 @@ async def baqshis(event):
 @zedub.zed_cmd(pattern=r"سرقة وعد(?:\s|$)([\s\S]*)")
 async def thift(event):
     global thifts
+    message = event.pattern_match.group(1).strip()
+    if not message:
+        await edit_or_reply(event, "**⎉╎قم بكتابة ايدي الشخص مع الامـر ؟!**")
+        return
     await event.delete()
     if not thifts:
         thifts = True
         if event.is_group:
-            message = event.pattern_match.group(1).strip()
-            if message:
-                await send_message(event, message)
-            else:
-                await event.edit("**⎉╎قم بكتابة ايدي الشخص مع الامـر ؟!**")
+            await send_message(event, message)
 
 async def send_message(event, message):
     await event.respond(f"زرف {message}")
@@ -86,13 +85,12 @@ client = zedub
 @zedub.zed_cmd(pattern=r"راتب وعد(?:\s|$)([\s\S]*)")
 async def thift(event):
     global ratp
+    if not event.is_group:
+        return await edit_or_reply(event, "**⎉╎ الامـر خاص بـ المجموعات فقـط ؟!**")
     await event.delete()
     if not ratp:
         ratp = True
-        if event.is_group:
-            await the_ratp(event)
-        else:
-            await event.edit("**⎉╎ الامـر خاص بـ المجموعات فقـط ؟!**")
+        await the_ratp(event)
 
 async def the_ratp(event):
     await event.respond('راتب')
@@ -106,46 +104,66 @@ async def thift(event):
     ratp = False
     await event.edit("**تم تعطيل راتب وعد بنجاح ✅**")
 
-@zedub.zed_cmd(pattern="كلمات وعد (.*)")
+@zedub.zed_cmd(pattern=r"كلمات وعد(?:\s|$)([\s\S]*)")
 async def waorwaad(event):
-    for i in range(int("".join(event.text.split(maxsplit=2)[2:]).split(" ", 2)[0])):
+    count_text = (event.pattern_match.group(1) or "").strip()
+    try:
+        count = int(count_text.split()[0]) if count_text else 0
+    except ValueError:
+        count = 0
+    if count <= 0:
+        await edit_or_reply(
+            event,
+            "**⎉╎قم بكتابة عدد مرات التكرار مع الامـر ؟!**\n"
+            "**⪼ مثــال :** `.كلمات وعد 10`",
+        )
+        return
+    for i in range(count):
         chat = event.chat_id
         await zedub.send_message(chat, "كلمات")
         await asyncio.sleep(0.5)
         masg = await zedub.get_messages(chat, limit=1)
-        masg = masg[0].message
-        masg = ("".join(masg.split(maxsplit=3)[3:])).split(" ", 2)
-        if len(masg) == 2:
+        if not masg or not masg[0].message:
+            await edit_or_reply(
+                event, "**⎉╎لم يصل رد من بوت وعد بالشكل المتوقع ؟!**"
+            )
+            return
+        masg = ("".join(masg[0].message.split(maxsplit=3)[3:])).split(" ", 2)
+        if not masg or not masg[0]:
+            await edit_or_reply(
+                event, "**⎉╎رد بوت وعد ليس بالشكل المتوقع ؟!**"
+            )
+            return
+        if len(masg) == 1:
             msg = masg[0]
-            await zedub.send_message(chat, msg)
+        elif len(masg) == 2:
+            msg = masg[0]
         else:
             msg = masg[0] + " " + masg[1]
-            await zedub.send_message(chat, msg)
+        await zedub.send_message(chat, msg)
 
 @zedub.zed_cmd(pattern="استثمار وعد")
 async def _(event):
+    if not event.is_group:
+        return await edit_or_reply(event, "**⎉╎امر الاستثمار يمكنك استعماله في المجموعات فقط 🖤**")
     await event.delete()
     global estithmar
     estithmar = True
     while estithmar:
-        if event.is_group:
-            await event.client.send_message(event.chat_id, "فلوسي")
-            await asyncio.sleep(4)
-            zzzthon = await event.client.get_messages(event.chat_id, limit=1)
-            zzzthon = zzzthon[0].message
-            zzzthon = ("".join(zzzthon.split(maxsplit=2)[2:])).split(" ", 2)
-            zedub = zzzthon[0]
-            if zedub.isdigit() and int(zedub) > 500000000:
-                await event.client.send_message(event.chat_id,f"استثمار {zedub}")
-                await asyncio.sleep(5)
-                zzthon = await event.client.get_messages(event.chat_id, limit=1)
-                await zzthon[0].click(text="اي ✅")
-            else:
-                await event.client.send_message(event.chat_id, f"استثمار {zedub}")
-            await asyncio.sleep(1210)
-
+        await event.client.send_message(event.chat_id, "فلوسي")
+        await asyncio.sleep(4)
+        zzzthon = await event.client.get_messages(event.chat_id, limit=1)
+        zzzthon = zzzthon[0].message
+        zzzthon = ("".join(zzzthon.split(maxsplit=2)[2:])).split(" ", 2)
+        zedub = zzzthon[0]
+        if zedub.isdigit() and int(zedub) > 500000000:
+            await event.client.send_message(event.chat_id,f"استثمار {zedub}")
+            await asyncio.sleep(5)
+            zzthon = await event.client.get_messages(event.chat_id, limit=1)
+            await zzthon[0].click(text="اي ✅")
         else:
-            await event.edit("**⎉╎امر الاستثمار يمكنك استعماله في المجموعات فقط 🖤**")
+            await event.client.send_message(event.chat_id, f"استثمار {zedub}")
+        await asyncio.sleep(1210)
 @zedub.zed_cmd(pattern="ايقاف استثمار وعد")
 async def stop_wad(event):
     global estithmar
