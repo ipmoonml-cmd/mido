@@ -57,6 +57,8 @@ async def digitalpicloop():
     while DIGITALPICSTART:
         if not os.path.exists(digitalpic_path):
             digitalpfp = gvarstatus("DIGITAL_PIC")
+            if not digitalpfp:
+                return
             downloader = SmartDL(digitalpfp, digitalpic_path, progress_bar=False)
             downloader.start(blocking=False)
             while not downloader.isFinished():
@@ -129,13 +131,13 @@ async def autobio_loop():
 
 @zedub.zed_cmd(pattern=f"{PAUTO}$")
 async def _(event):
+    if gvarstatus("DIGITAL_PIC") is None:
+        return await edit_delete(event, "**- فار الصـورة الوقتيـه غيـر موجـود ؟!**\n**- ارسـل صورة ثم قم بالـرد عليهـا بالامـر :**\n\n`.اضف صورة الوقتي`")
     digitalpfp = gvarstatus("DIGITAL_PIC")
     downloader = SmartDL(digitalpfp, digitalpic_path, progress_bar=False)
     downloader.start(blocking=False)
     while not downloader.isFinished():
         pass
-    if gvarstatus("DIGITAL_PIC") is None:
-        return await edit_delete(event, "**- فار الصـورة الوقتيـه غيـر موجـود ؟!**\n**- ارسـل صورة ثم قم بالـرد عليهـا بالامـر :**\n\n`.اضف صورة الوقتي`")
     if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
         return await edit_delete(event, "**⎉╎البروفـايل الوقتـي .. تم تفعيلهـا سابقـاً**")
     addgvar("digitalpic", True)
