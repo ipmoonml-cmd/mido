@@ -1183,7 +1183,7 @@ async def main(event):
         await zedub.send_message("me", "\n".join(alist))
 
 
-@zedub.zed_cmd(pattern="قيد(?: (.*))?$")
+@zedub.zed_cmd(pattern="(?:قيد|تقييد)(?: (.*))?$")
 async def _(event):
     exe = (event.pattern_match.group(1) or "").strip()
     if not exe:

@@ -156,7 +156,7 @@ async def fetch_info(replied_user, event):
 # Copyright (C) 2021 Mido . All Rights Reserved
 
 @zedub.zed_cmd(
-    pattern="ايدي(?: |$)(.*)",
+    pattern="(?:ال)?ايديي?(?: |$)(.*)",
     command=("ايدي", plugin_category),
     info={
         "header": "لـ عـرض معلومـات الشخـص",

@@ -11,6 +11,60 @@ from . import mention
 HELP = f"**🧑🏻‍💻┊مـࢪحبـاً عـزيـزي {mention}**\n**🛂┊في قائمـة المسـاعـده والشـروحـات\n🛃┊من هنـا يمكنـك ايجـاد شـرح لكـل اوامـر السـورس**\n\nᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 ♥️\n\n"
 
 
+# ازرار لوحة المساعده — نفس ازرار نتيجة الانلاين، تُرسل من البوت المساعد
+# لان ازرار الرسايل المُرسلة من حساب مستخدم مش بتشتغل، والانلاين مطفي في BotFather
+HELP_BUTTONS = [
+    [Button.inline("البـحـث والتحميـل 🪄", data="zdownload")],
+    [
+        Button.inline("البـوت 🤖", data="botvr"),
+        Button.inline("الحساب🎗", data="acccount"),
+    ],
+    [
+        Button.inline("المكالمات & الميـوزك 🎙🎸", data="zmusic"),
+    ],
+    [
+        Button.inline("المجمـوعـة 🛗", data="groupvr"),
+        Button.inline(" الفـارات 🛂", data="varszed"),
+    ],
+    [
+        Button.inline("التسليـه والتحشيش 🎃", data="funzed"),
+    ],
+    [
+        Button.inline("المرفقـات 🪁", data="extras"),
+        Button.inline("الادوات 💡", data="toolzed"),
+    ],
+    [
+        Button.inline("الذكـاء الاصطنـاعـي 🛸", data="zchatgpt"),
+    ],
+    [
+        Button.inline("التجميـع 🛗", data="pointzzz"),
+    ],
+]
+
+def _panel_handler(*args, **kwargs):
+    """سجّل معالج CallbackQuery على البوت المساعد وعلى اليوزربوت معاً."""
+    def decorator(func):
+        if zedub.tgbot is not None:
+            zedub.tgbot.on(*args, **kwargs)(func)
+        zedub.on(*args, **kwargs)(func)
+        return func
+    return decorator
+
+async def _send_panel(event, text, buttons=None, link_preview=False):
+    """ارسل اللوحة من البوت المساعد (ازراره بتشتغل)، ولو مقدرش يبعت في الشات ده
+    (مثلاً مش عضو في الكروب) ارجع لليوزربوت عشان المحتوى يظهر."""
+    if zedub.tgbot is not None:
+        try:
+            await zedub.tgbot.send_message(
+                event.chat_id, text, buttons=buttons, link_preview=link_preview
+            )
+            return
+        except Exception:
+            pass
+    await event.client.send_message(
+        event.chat_id, text, buttons=buttons, link_preview=link_preview
+    )
+
 if Config.TG_BOT_USERNAME is not None and tgbot is not None:
 
     @tgbot.on(events.InlineQuery)
@@ -61,12 +115,12 @@ if Config.TG_BOT_USERNAME is not None and tgbot is not None:
 async def help(event):
     if event.reply_to_msg_id:
         await event.get_reply_message()
-    response = await zedub.inline_query(Config.TG_BOT_USERNAME, "مساعده")
-    await response[0].click(event.chat_id)
+    # الانلاين مطفي عند البوت المساعد — نرسل اللوحة من البوت المساعد نفسه
+    await _send_panel(event, HELP, buttons=HELP_BUTTONS, link_preview=False)
     await event.delete()
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ZEDHELP")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"ZEDHELP")))
 @check_owner
 async def _(event):
     butze = [
@@ -99,7 +153,7 @@ async def _(event):
     await event.edit(HELP, buttons=butze, link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zmusic")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zmusic")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -119,7 +173,7 @@ async def zed_help(event):
     except Exception:
         await event.answer(zelzal, cache_time=0, alert=True)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zzcall")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zzcall")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -152,7 +206,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zzmusic")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zzmusic")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -182,7 +236,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pointzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pointzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -203,7 +257,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zchatgpt")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zchatgpt")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -229,7 +283,7 @@ async def _(event):
     link_preview=False)
 
 ############ البوت ############
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"botvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"botvr")))
 @check_owner
 async def _(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -271,7 +325,7 @@ async def _(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"syszed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"syszed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -289,7 +343,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"syszzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"syszzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -314,7 +368,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fszzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fszzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -332,7 +386,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"envzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"envzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -350,7 +404,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"datzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"datzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -369,7 +423,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"updatevr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"updatevr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -387,7 +441,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"resitvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"resitvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -408,7 +462,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"stopvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"stopvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -430,7 +484,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"alivzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"alivzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -448,7 +502,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"sleep")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"sleep")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -470,7 +524,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"netzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"netzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -489,7 +543,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"sourcevr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"sourcevr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -507,7 +561,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zedvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zedvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -525,7 +579,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ethaavr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"ethaavr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -543,7 +597,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"devvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"devvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -599,7 +653,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"groupvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"groupvr")))
 @check_owner
 async def _(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -640,7 +694,7 @@ async def _(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"warnzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"warnzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -677,7 +731,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group4vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group4vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -719,7 +773,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group5vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group5vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -762,7 +816,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group1vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group1vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -807,7 +861,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"botveiw")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"botveiw")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -828,7 +882,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"botlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"botlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -847,7 +901,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"addlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"addlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -866,7 +920,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"golock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"golock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -885,7 +939,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"medlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"medlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -904,7 +958,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"edmdlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"edmdlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -923,7 +977,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"urlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"urlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -942,7 +996,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"userlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"userlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -961,7 +1015,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"forlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"forlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -980,7 +1034,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"inilock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"inilock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -999,7 +1053,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"farslock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"farslock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1018,7 +1072,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fuklock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fuklock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1037,7 +1091,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"premlock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"premlock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1056,7 +1110,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zerolock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zerolock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1076,7 +1130,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"alllock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"alllock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1095,7 +1149,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"setelock")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"setelock")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1113,7 +1167,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"lolzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"lolzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1136,7 +1190,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group2vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group2vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1176,7 +1230,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"urlveiw")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"urlveiw")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1194,7 +1248,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"tagvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"tagvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1218,7 +1272,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"addmnvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"addmnvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1237,7 +1291,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"creatorvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"creatorvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1256,7 +1310,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"msgvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"msgvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1277,7 +1331,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"namevr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"namevr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1302,7 +1356,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"delmsgvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"delmsgvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1334,7 +1388,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"iundlt")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"iundlt")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1354,7 +1408,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"infoovr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"infoovr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1372,7 +1426,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"memver")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"memver")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1391,7 +1445,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"creatorrvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"creatorrvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1410,7 +1464,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"botssvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"botssvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1429,7 +1483,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"photoadd")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"photoadd")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1450,7 +1504,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pinvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pinvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1471,7 +1525,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zomby")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zomby")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1491,7 +1545,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"delbans")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"delbans")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1509,7 +1563,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group3vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group3vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1533,7 +1587,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"mutevr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"mutevr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1566,7 +1620,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"banvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"banvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1600,7 +1654,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"kickvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"kickvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1619,7 +1673,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"tkkkvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"tkkkvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1638,7 +1692,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"nospam")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"nospam")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1660,7 +1714,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"noway")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"noway")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1682,7 +1736,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"group0vr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"group0vr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1706,7 +1760,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"addvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"addvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1737,7 +1791,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zerovr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zerovr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1758,7 +1812,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"banall")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"banall")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1779,7 +1833,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"kickall")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"kickall")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1800,7 +1854,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"mutall")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"mutall")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1821,7 +1875,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"byby")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"byby")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1842,7 +1896,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"banbot")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"banbot")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1862,7 +1916,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zoomby")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zoomby")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1882,7 +1936,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"dellbans")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"dellbans")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1901,7 +1955,7 @@ async def _(event):
     link_preview=False)
 
 ############ الفارات ############
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"varszed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"varszed")))
 @check_owner
 async def _(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -1922,7 +1976,7 @@ async def _(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"namevar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"namevar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1950,7 +2004,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"contrytime")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"contrytime")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1964,7 +2018,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"symnamvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"symnamvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -1982,7 +2036,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"phovarlok")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"phovarlok")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2000,7 +2054,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"biolokvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"biolokvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2018,7 +2072,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"timevar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"timevar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2050,7 +2104,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"nameprvr")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"nameprvr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2068,7 +2122,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pmvars")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pmvars")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2086,7 +2140,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"warnvars")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"warnvars")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2104,7 +2158,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pmvarkish")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pmvarkish")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2123,7 +2177,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"picpmvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"picpmvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2141,7 +2195,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"alivevar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"alivevar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2157,7 +2211,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"picvars")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"picvars")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2175,7 +2229,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"kleshalive")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"kleshalive")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2193,7 +2247,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"rmzalive")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"rmzalive")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2211,7 +2265,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"sourcevar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"sourcevar")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -2235,7 +2289,7 @@ async def zed_help(event):
     except Exception:
         await event.answer(zelzal, cache_time=0, alert=True)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"katmvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"katmvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2254,7 +2308,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"startbotvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"startbotvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2273,7 +2327,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"rmsavar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"rmsavar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2292,7 +2346,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"enoanvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"enoanvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2311,7 +2365,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"katvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"katvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2329,7 +2383,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"msrvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"msrvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2347,7 +2401,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"yemenvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"yemenvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2365,7 +2419,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"syriavar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"syriavar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2383,7 +2437,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"timavar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"timavar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2422,7 +2476,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pointvar")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pointvar")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2457,7 +2511,7 @@ DL_BUTTONS = [
 ]
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zdownload")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"zdownload")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -2467,7 +2521,7 @@ async def zed_help(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"dl_main")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"dl_main")))
 @check_owner
 async def dl_main_handler(event):
     await event.edit(DL_MENU, buttons=DL_BUTTONS)
@@ -2475,7 +2529,7 @@ async def dl_main_handler(event):
 
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"youini")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"youini")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2515,7 +2569,7 @@ async def _(event):
 
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"funzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"funzed")))
 @check_owner
 async def _(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -2542,7 +2596,7 @@ async def _(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fun1Mido")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fun1Mido")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2571,7 +2625,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fun2Mido")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fun2Mido")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2613,7 +2667,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fun3Mido")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fun3Mido")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2661,7 +2715,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"fun4Mido")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"fun4Mido")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2708,7 +2762,7 @@ async def _(event):
     link_preview=False)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"acccount")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"acccount")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -2743,7 +2797,7 @@ async def zed_help(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"nextacc")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"nextacc")))
 @check_owner
 async def zed_help(event):
     await event.edit(
@@ -2771,7 +2825,7 @@ async def zed_help(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"next2acc")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"next2acc")))
 @check_owner
 async def zed_help(event):
     await event.edit(
@@ -2794,7 +2848,7 @@ async def zed_help(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"profcmd")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"profcmd")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2821,7 +2875,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"echozed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"echozed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2847,7 +2901,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"enthalzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"enthalzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2868,7 +2922,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"gozzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"gozzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2894,7 +2948,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"banzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"banzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2912,7 +2966,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"delzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"delzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2930,7 +2984,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"biome")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"biome")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2956,7 +3010,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"namme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"namme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2983,7 +3037,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"picme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"picme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3009,7 +3063,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"channelme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"channelme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3033,7 +3087,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"groubme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"groubme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3057,7 +3111,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pmme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pmme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3073,7 +3127,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pmcmd")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pmcmd")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3122,7 +3176,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"^pmvar$")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"^pmvar$")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3153,7 +3207,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"infome")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"infome")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3171,7 +3225,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"whome")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"whome")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3234,7 +3288,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"logme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"logme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3262,7 +3316,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"mutme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"mutme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3285,7 +3339,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"banme")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"banme")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3320,7 +3374,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"whonam")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"whonam")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3342,7 +3396,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"extras")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"extras")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -3366,7 +3420,7 @@ async def zed_help(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"meddia")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"meddia")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3412,7 +3466,7 @@ async def _(event):
 
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"stickerrs")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"stickerrs")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3444,7 +3498,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"spamzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"spamzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3477,7 +3531,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"toolzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"toolzed")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
@@ -3507,7 +3561,7 @@ async def zed_help(event):
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"nexttools")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"nexttools")))
 @check_owner
 async def zed_help(event):
     await event.edit(
@@ -3535,7 +3589,7 @@ async def zed_help(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"thatia")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"thatia")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3568,7 +3622,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"scanner")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"scanner")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3591,7 +3645,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"calczed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"calczed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3612,7 +3666,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"taks")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"taks")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3633,7 +3687,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"transzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"transzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3659,7 +3713,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"creatzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"creatzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3686,7 +3740,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"leavzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"leavzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3709,7 +3763,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"scinczzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"scinczzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3738,7 +3792,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"urltools")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"urltools")))
 @check_owner
 async def zed_help(event):
     await event.edit(
@@ -3761,7 +3815,7 @@ async def zed_help(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"shorturl")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"shorturl")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3786,7 +3840,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"screenzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"screenzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3805,7 +3859,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"viewzzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"viewzzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3823,7 +3877,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"dnszzz")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"dnszzz")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3844,7 +3898,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"hideurl")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"hideurl")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3863,7 +3917,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"subszed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"subszed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3914,7 +3968,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pointzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"pointzed")))
 @check_owner
 async def zed_help(event):
     await event.edit(
@@ -3927,7 +3981,7 @@ async def zed_help(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"wadzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"wadzed")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -3966,7 +4020,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"nashzed")))
+@_panel_handler(CallbackQuery(data=re.compile(rb"nashzed")))
 @check_owner
 async def _(event):
     await event.edit(

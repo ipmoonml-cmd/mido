@@ -135,7 +135,7 @@ async def update_username(event):
         await edit_or_reply(event, f"**خطأ:**\n`{str(e)}`")
 
 
-@zedub.zed_cmd(pattern="الحساب$")
+@zedub.zed_cmd(pattern="(?:الحساب|حساب)$")
 async def count(event):
     u = 0
     g = 0

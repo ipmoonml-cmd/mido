@@ -714,7 +714,7 @@ async def promote(event):
         )
 
 
-@zedub.zed_cmd(pattern=rf"{UNADMZ}(?:\s|$)([\s\S]*)")
+@zedub.zed_cmd(pattern=rf"(?:{UNADMZ}|تنزيل مالك)(?:\s|$)([\s\S]*)")
 async def demote(event):
     chat = await event.get_chat()
     admin = chat.admin_rights

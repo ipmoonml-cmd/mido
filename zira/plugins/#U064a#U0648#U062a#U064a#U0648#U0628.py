@@ -128,14 +128,23 @@ async def shazamcmd(event):
             except YouBlockedUserError:
                 await zedub(unblock("DeezerMusicBot"))
                 purgeflag = await conv.send_message("/start")
-            await conv.get_response()
-            await event.client.send_read_acknowledge(conv.chat_id)
-            await conv.send_message(deezer)
-            await event.client.get_messages(chat)
-            song = await event.client.get_messages(chat)
-            await song[0].click(0)
-            await conv.get_response()
-            file = await conv.get_response()
+            try:
+                await conv.get_response(timeout=30)
+                await event.client.send_read_acknowledge(conv.chat_id)
+                await conv.send_message(deezer)
+                await event.client.get_messages(chat)
+                song = await event.client.get_messages(chat)
+                await song[0].click(0)
+                await conv.get_response(timeout=30)
+                file = await conv.get_response(timeout=30)
+            except asyncio.TimeoutError:
+                try:
+                    await delete_conv(event, chat, purgeflag)
+                except Exception:
+                    pass
+                return await zedevent.edit(
+                    "**- البوت @DeezerMusicBot لم يرد خلال 30 ثانية، حاول مرة أخرى لاحقاً ...**"
+                )
             await event.client.send_read_acknowledge(conv.chat_id)
             delete = True
     await event.client.send_file(
@@ -156,18 +165,29 @@ async def zelzal_song(event):
     reply_id_ = await reply_id(event)
     zzevent = await edit_or_reply(event, SONG_SEARCH_STRING, parse_mode="html")
     async with event.client.conversation(chat) as conv:
+        purgeflag = None
         try:
             purgeflag = await conv.send_message("/start")
         except YouBlockedUserError:
             await zedub(unblock("ROOTMusic_bot"))
             await conv.send_message("/start")
-        await conv.send_message(song)
-        hmm = await conv.get_response()
-        zzz = await event.client.get_messages(chat)
-        await zzevent.edit(SONG_SENDING_STRING, parse_mode="html")
-        await zzz[0].click(0)
-        await conv.get_response()
-        music = await conv.get_response()
+        try:
+            await conv.send_message(song)
+            hmm = await conv.get_response(timeout=30)
+            zzz = await event.client.get_messages(chat)
+            await zzevent.edit(SONG_SENDING_STRING, parse_mode="html")
+            await zzz[0].click(0)
+            await conv.get_response(timeout=30)
+            music = await conv.get_response(timeout=30)
+        except asyncio.TimeoutError:
+            if purgeflag is not None:
+                try:
+                    await delete_conv(event, chat, purgeflag)
+                except Exception:
+                    pass
+            return await zzevent.edit(
+                "**- البوت @ROOTMusic_bot لم يرد خلال 30 ثانية، حاول مرة أخرى لاحقاً ...**"
+            )
         await event.client.send_read_acknowledge(conv.chat_id)
         await event.client.send_file(
             event.chat_id,

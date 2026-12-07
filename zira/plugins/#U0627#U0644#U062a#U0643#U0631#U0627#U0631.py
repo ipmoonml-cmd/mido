@@ -161,7 +161,7 @@ async def spam_function(event, sandy, zed, sleeptimem, sleeptimet, DelaySpam=Fal
 
 
 @zedub.zed_cmd(
-    pattern=r"كرر ([\s\S]*)",
+    pattern=r"(كرر|مكرر) ([\s\S]*)",
     command=("كرر", plugin_category),
     info={
         "header": "لـ تكـرار كلمـه معينـه لعـدد معيـن من المـرات",

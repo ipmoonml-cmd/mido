@@ -182,11 +182,22 @@ async def clippy(borg, msg, chat_id, reply_to_id):
 
 
 async def hide_inlinebot(borg, bot_name, text, chat_id, reply_to_id, c_lick=0):
+    """Send an inline-bot result, hiding the via-bot attribution.
+
+    Returns True on success, False when the external bot returned no
+    results (or no usable result at ``c_lick``) instead of raising
+    IndexError on an empty result list. Callers must check the return
+    value and only delete the user's command message on True.
+    """
     sticcers = await borg.inline_query(bot_name, f"{text}.")
+    if not sticcers or c_lick < 0 or c_lick >= len(sticcers):
+        return False
     cat = await sticcers[c_lick].click("me", hide_via=True)
     if cat:
         await borg.send_file(int(chat_id), cat, reply_to=reply_to_id)
         await cat.delete()
+        return True
+    return False
 
 
 async def make_inline(text, borg, chat_id, reply_to_id):

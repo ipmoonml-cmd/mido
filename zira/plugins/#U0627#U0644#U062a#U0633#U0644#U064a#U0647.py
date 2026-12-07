@@ -2705,8 +2705,19 @@ async def honk(event):
         else:
             return await edit_delete(event, "** - ماذا يفترض أن يقول هونك أعطه نص ؟!**")
     text = deEmojify(text)
+    try:
+        ok = await hide_inlinebot(
+            event.client, bot_name, text, event.chat_id, reply_to_id
+        )
+    except Exception:
+        return await event.reply(
+            "**- البوت الخارجي @honka_says_bot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
+    if not ok:
+        return await event.reply(
+            "**- البوت الخارجي @honka_says_bot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
     await event.delete()
-    await hide_inlinebot(event.client, bot_name, text, event.chat_id, reply_to_id)
 
 
 @zedub.zed_cmd(
@@ -2729,8 +2740,19 @@ async def twt(event):
         else:
             return await edit_delete(event, "**- ماذا يفترض بي ان اغرد اعطني نص ؟!**")
     text = deEmojify(text)
+    try:
+        ok = await hide_inlinebot(
+            event.client, bot_name, text, event.chat_id, reply_to_id
+        )
+    except Exception:
+        return await event.reply(
+            "**- البوت الخارجي @TwitterStatusBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
+    if not ok:
+        return await event.reply(
+            "**- البوت الخارجي @TwitterStatusBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
     await event.delete()
-    await hide_inlinebot(event.client, bot_name, text, event.chat_id, reply_to_id)
 
 
 @zedub.zed_cmd(
@@ -2753,8 +2775,19 @@ async def doge(event):
         else:
             return await edit_delete(event, "**- ماذا يفترض بالكلب ان يقول اعطه نص ؟!**")
     text = deEmojify(text)
+    try:
+        ok = await hide_inlinebot(
+            event.client, bot_name, text, event.chat_id, reply_to_id
+        )
+    except Exception:
+        return await event.reply(
+            "**- البوت الخارجي @DogeStickerBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
+    if not ok:
+        return await event.reply(
+            "**- البوت الخارجي @DogeStickerBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
     await event.delete()
-    await hide_inlinebot(event.client, bot_name, text, event.chat_id, reply_to_id)
 
 
 @zedub.zed_cmd(
@@ -2790,10 +2823,19 @@ async def glax(event):
                 event, "**- ماذا يفترض بـ غلاكـس ان يقول اعطه نص ؟!**"
             )
     text = deEmojify(text)
+    try:
+        ok = await hide_inlinebot(
+            event.client, bot_name, text, event.chat_id, reply_to_id, c_lick=c_lick
+        )
+    except Exception:
+        return await event.reply(
+            "**- البوت الخارجي @GlaxScremBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
+    if not ok:
+        return await event.reply(
+            "**- البوت الخارجي @GlaxScremBot لم يرد، حاول مرة أخرى لاحقاً.**"
+        )
     await event.delete()
-    await hide_inlinebot(
-        event.client, bot_name, text, event.chat_id, reply_to_id, c_lick=c_lick
-    )
 
 
 Fun8_cmd = (
