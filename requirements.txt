@@ -33,6 +33,10 @@ lxml==6.2.1
 # translation (replaces googletrans, Dec 2026 — see requirements-nodeps.txt)
 deep-translator==1.11.4
 urllib3==2.8.0
+# Windows has no system IANA tz database, so zoneinfo (used by autoname for
+# Asia/Baghdad) fails there without it; on Linux/macOS the system database
+# is used instead. The startup code also falls back to UTC if it is missing.
+tzdata==2026.6 ; sys_platform == "win32"
 
 # ── media / image tooling ─────────────────────────────────────────────────────
 numpy==2.5.3

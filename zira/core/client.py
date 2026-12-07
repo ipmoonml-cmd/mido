@@ -200,8 +200,8 @@ class ZedUserBotClient(TelegramClient):
 
             from .session import zedub
 
-            if not func.__doc__ is None:
-                CMD_INFO[command[0]].append((func.__doc__).strip())
+            if command is not None and func.__doc__ is not None:
+                CMD_INFO[command[0]].append(func.__doc__.strip())
             if pattern is not None:
                 if command is not None:
                     if command[0] in LOADED_CMDS and wrapper in LOADED_CMDS[command[0]]:

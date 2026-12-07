@@ -52,7 +52,7 @@ DELETE_TIMEOUT = 1
 USERID = bot.uid if Config.OWNER_ID == 0 else Config.OWNER_ID
 ALIVE_NAME = Config.ALIVE_NAME
 thumb_image_path = os.path.join(Config.TMP_DOWNLOAD_DIRECTORY, "thumb_image.jpg")
-Malath = f"**🖥┊لـوحـة اوامـر Mido الشفـافـه **\n**🧑🏻‍💻┊المستخـدم ↶** {mention} \n\n•❶•** اوامــر الـبحـث والـتحميـل **\n•❷•** اوامــر الـبـوت **\n•❸•** اوامــر الـوقـتـي **\n•❹•** اوامــر المجمـوعـة¹ **\n•❺•** اوامــر المجمـوعـة² **\n•❻•** اوامــر الـحسـاب **\n•❼•** اوامــر الميـديـا والـصيــغ **\n•❽•** اوامــر الـفــارات **\n•❾•** اوامــر الخـدمــات العـامــه **\n•❿•** اوامــر الالعــاب **\n•⓫•** اوامــر الـتســليــه**\n•⓬•** اوامــر التحشيـش**\n•⓭•** اوامــر تجميــع النقــاط **\n•⓮•** اوامــر الاشتـراك الإجبـاري **\n•⓯•** اوامــر الإضـافة والتفليــش**\n\n**•❐• لعـرض الاوامـر مع الوصـف ارسـل** `.اوامري`\n**•❐• لعـرض شـروحـات الاوامـر ارسـل** `.مساعده` "
+Malath = f"**🖥┊لـوحـة اوامـر Mido الشفـافـه **\n**🧑🏻‍💻┊المستخـدم ↶** {mention} \n\n•❶•** اوامــر الـبحـث والـتحميـل **\n•❷•** اوامــر الـبـوت **\n•❸•** اوامــر الـوقـتـي **\n•❹•** اوامــر المجمـوعـة¹ **\n•❺•** اوامــر المجمـوعـة² **\n•❻•** اوامــر الـحسـاب **\n•❼•** اوامــر الميـديـا والـصيــغ **\n•❽•** اوامــر الـفــارات **\n•❾•** اوامــر الخـدمــات العـامــه **\n•❿•** اوامــر الالعــاب **\n•⓫•** اوامــر الـتســليــه**\n•⓬•** اوامــر التحشيـش**\n•⓭•** اوامــر تجميــع النقــاط **\n•⓮•** اوامــر الاشتـراك الإجبـاري **\n•⓯•** اوامــر الإضـافة **\n•⓰•** اوامــر التفليــش **\n•⓱•** اوامــر السبـام والتكـرار **\n•⓲•** اوامــر المطـور المسـاعـد **\n•⓳•** اوامــر الـذاتيــة **\n\n**•❐• لعـرض الاوامـر مع الوصـف ارسـل** `.اوامري`\n**•❐• لعـرض شـروحـات الاوامـر ارسـل** `.مساعده` "
 TG_BOT = Config.TG_BOT_USERNAME
 TM = time.strftime("%I:%M")
 Channels = f"**•❐• مـرحبــاً عـزيـزي  {mention} **\n**•❐• اليـك مجمـوعــة قنـوات Mido ↵ Mido ♥️🦾**\n\n**•❐• استـخـدم الازرار بالاسفــل↓**"
@@ -88,7 +88,7 @@ async def zed_handler(event):
     query = event.text
     await zedub.get_me()
     if query.startswith("الاوامر") and event.query.user_id == zedub.uid:
-        buttons = [[Button.inline("❶", data="ahmed1"), Button.inline("❷", data="ahmed2"), Button.inline("❸", data="ahmed3"), Button.inline("❹", data="ahmed4"),],[Button.inline("❺", data="ahmed5"), Button.inline("❻", data="ahmed6"), Button.inline("❼", data="ahmed7"), Button.inline("❽", data="ahmed8"),],[Button.inline("❾", data="ahmed9"), Button.inline("❿", data="ahmad10"), Button.inline("⓫", data="ahmad11"),],[Button.inline("⓬", data="ahmad12"), Button.inline("⓭", data="ahmad13"),],[Button.inline("⓮", data="ahmad14"),],[Button.inline("⓯", data="ahmad15"),]]
+        buttons = [[Button.inline("❶", data="ahmed1"), Button.inline("❷", data="ahmed2"), Button.inline("❸", data="ahmed3"), Button.inline("❹", data="ahmed4"),],[Button.inline("❺", data="ahmed5"), Button.inline("❻", data="ahmed6"), Button.inline("❼", data="ahmed7"), Button.inline("❽", data="ahmed8"),],[Button.inline("❾", data="ahmed9"), Button.inline("❿", data="ahmad10"), Button.inline("⓫", data="ahmad11"),],[Button.inline("⓬", data="ahmad12"), Button.inline("⓭", data="ahmad13"),],[Button.inline("⓮", data="ahmad14"),],[Button.inline("⓯", data="ahmad15"),],[Button.inline("⓰", data="ahmad16"), Button.inline("⓱", data="ahmad17"), Button.inline("⓲", data="ahmad18"), Button.inline("⓳", data="ahmad19"),]]
         result = builder.article(title="zedub",text=Malath,buttons=buttons,link_preview=False)
         await event.answer([result] if result else None)
     if query.startswith("التحميل") and event.query.user_id == zedub.uid:
@@ -206,7 +206,7 @@ async def zed(event):
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"aahmed")))
 @check_owner
 async def on_plug_in_callback_query_handler(event):
-    buttons = [[Button.inline("❶", data="ahmed1"), Button.inline("❷", data="ahmed2"), Button.inline("❸", data="ahmed3"), Button.inline("❹", data="ahmed4"),],[Button.inline("❺", data="ahmed5"), Button.inline("❻", data="ahmed6"), Button.inline("❼", data="ahmed7"), Button.inline("❽", data="ahmed8"),],[Button.inline("❾", data="ahmed9"), Button.inline("❿", data="ahmad10"), Button.inline("⓫", data="ahmad11"),],[Button.inline("⓬", data="ahmad12"), Button.inline("⓭", data="ahmad13"),],[Button.inline("⓮", data="ahmad14"),],[Button.inline("⓯", data="ahmad15"),]]
+    buttons = [[Button.inline("❶", data="ahmed1"), Button.inline("❷", data="ahmed2"), Button.inline("❸", data="ahmed3"), Button.inline("❹", data="ahmed4"),],[Button.inline("❺", data="ahmed5"), Button.inline("❻", data="ahmed6"), Button.inline("❼", data="ahmed7"), Button.inline("❽", data="ahmed8"),],[Button.inline("❾", data="ahmed9"), Button.inline("❿", data="ahmad10"), Button.inline("⓫", data="ahmad11"),],[Button.inline("⓬", data="ahmad12"), Button.inline("⓭", data="ahmad13"),],[Button.inline("⓮", data="ahmad14"),],[Button.inline("⓯", data="ahmad15"),],[Button.inline("⓰", data="ahmad16"), Button.inline("⓱", data="ahmad17"), Button.inline("⓲", data="ahmad18"), Button.inline("⓳", data="ahmad19"),]]
     await event.edit(Malath, buttons=buttons)
 
 
@@ -415,7 +415,31 @@ async def zed_handler(zedub):
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ahmad15")))
 @check_owner
 async def zed_handler(zedub):
-    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر الاضـافة والتفليــش .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n**⎉╎قـائمـة اوامـر اضـافة الاعضـاء وتفليـش الكروبـات الخاص بسـورس Mido🦾 :** \n\n**- اولاً اوامــر اضـافة الاعضـاء كالتالـي :**\n\n⪼ `.ضيف`\n**⪼ .ضيف + رابط المجموعة للانضمام إلى المجموعة عبر رابطها ✓**\n**⪼ .ضيف بالرد على رسالة شخص أو + @معرفه لإضافته إلى المجموعة الحالية ✓**\n\n\n**- ثانيـاً اوامــر تفليــش الكروبـات كالتالـي :**\n\n⪼ `.تفليش`\n**⪼ لـ تفليـش جميـع اعضـاء مجمـوعـه معينـه .. استخـدم الامـر داخـل المجمـوعـة + تحتـاج رتبـة مشـرف بالمجمـوعـة ✓**\n\n⪼`.تفليش بالطرد`\n**لـ تفليـش جميـع اعضـاء مجمـوعـه معينـه بالطـرد فقـط وليس بالحظـر .. استخـدم الامـر داخـل المجمـوعـة + تحتـاج رتبـة مشـرف بالمجمـوعـة ✓**\n\n⪼ `.حظر_الكل`\n**⪼ حظـر وتفليـش اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.طرد_الكل`\n**⪼ طـرد وتفليـش اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.كتم_الكل`\n**⪼ كتـم اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.الغاء التفليش`\n**⪼ لـ الغـاء عمليـة التفليـش او الكتـم الجاريـه وايقافهـا ✓**"
+    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر إضـافـة الاعضـاء 🪬 .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n**⎉╎قـائمـة اوامـر اضـافة الاعضـاء الخاص بسـورس Mido🦾 :**\n\n⪼ `.ضيف`\n**⪼ .ضيف + رابط المجموعة للانضمام إلى المجموعة عبر رابطها ✓**\n**⪼ .ضيف بالرد على رسالة شخص أو + @معرفه لإضافته إلى المجموعة الحالية ✓**\n\n\n 𓆩 Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 𓆪"
+    zilzal = [[Button.inline("رجــوع", data="aahmed")]]
+    await zedub.edit(text, buttons=zilzal, link_preview=False)
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ahmad16")))
+@check_owner
+async def zed_handler(zedub):
+    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر التفليــش ⚠️ .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n**⎉╎قـائمـة اوامـر تفليـش الكروبـات الخاص بسـورس Mido🦾 :**\n\n⪼ `.تفليش`\n**⪼ لـ تفليـش جميـع اعضـاء مجمـوعـه معينـه .. استخـدم الامـر داخـل المجمـوعـة + تحتـاج رتبـة مشـرف بالمجمـوعـة ✓**\n\n⪼`.تفليش بالطرد`\n**لـ تفليـش جميـع اعضـاء مجمـوعـه معينـه بالطـرد فقـط وليس بالحظـر .. استخـدم الامـر داخـل المجمـوعـة + تحتـاج رتبـة مشـرف بالمجمـوعـة ✓**\n\n⪼ `.حظر_الكل`\n**⪼ حظـر وتفليـش اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.طرد_الكل`\n**⪼ طـرد وتفليـش اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.كتم_الكل`\n**⪼ كتـم اعضـاء الكروب عبر بوت الحماية المرفوع بالكروب + ماتحتاج اشراف انت فقط تحتاج رتبه ادمن ومافوق بالبوت ✓**\n\n⪼ `.الغاء التفليش`\n**⪼ لـ الغـاء عمليـة التفليـش او الكتـم الجاريـه وايقافهـا ✓**\n\n\n 𓆩 Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 𓆪"
+    zilzal = [[Button.inline("رجــوع", data="aahmed")]]
+    await zedub.edit(text, buttons=zilzal, link_preview=False)
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ahmad17")))
+@check_owner
+async def zed_handler(zedub):
+    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر السبــام والتكــرار .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n`.كرر` + عـدد + كلمـه\n**⪼ لـ تكـرار كلمـه معينـه لعـدد معيـن من المـرات**\n\n`.مكرر` + الوقت بالثواني + العدد + النص\n**⪼ لـ تكـرار نص لوقت معين وعدد معين من المـرات**\n**⪼ الامر يفيد جماعة الاعلانات وكروبات الشراء**\n\n`.تكرار ملصق`\n**⪼ لـ تكـرار ملصقـات من حزمـه معينـه**\n\n`.سبام` + كلمـه\n**⪼ لـ تكـرار كلمـة او جملـة نصيـه**\n\n`.وسبام` + كلمـه\n**⪼ لـ تكـرار حـروف كلمـة على حرف حرف**\n\n`.تعبير مكرر`\n**⪼ لـ تكـرار تفاعـلات رياكشـن** 👍👎❤🔥🥰👏😁🤔🤯😱🤬😢🎉🤩🤮💩\n\n`.ايقاف التكرار`\n**⪼ لـ إيقـاف أي تكـرار جـاري تنفيـذه**\n\n𓆩 Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 𓆪"
+    zilzal = [[Button.inline("رجــوع", data="aahmed")]]
+    await zedub.edit(text, buttons=zilzal, link_preview=False)
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ahmad18")))
+@check_owner
+async def zed_handler(zedub):
+    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر المطـور المســاعـد 🧑🏻‍💻 .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n **⎉╎قائـمـه اوامـر رفـع المطـور المسـاعـد 🧑🏻‍💻✅ 🦾 :** \n**- اضغـط ع الامـر للنسـخ ثـم استخـدمهـا بالتـرتيـب** \n\n**⪼** `.رفع مطور` \n**- لـ رفـع الشخـص مطـور مسـاعـد معـك بالبـوت** \n\n**⪼** `.تنزيل مطور` \n**- لـ تنزيـل الشخـص مطـور مسـاعـد مـن البـوت** \n\n**⪼** `.المطورين` \n**- لـ عـرض قائمـة بمطـورين البـوت الخـاص بـك 🧑🏻‍💻📑** \n\n**⪼** `.وضع المطور تفعيل` \n**لـ تفعيـل وضـع المطـورين المسـاعدين** \n\n**⪼** `.وضع المطور تعطيل` \n**لـ تعطيـل وضـع المطـورين المسـاعدين** \n\n**⪼** `.تحكم كامل` \n**- اعطـاء المطـورين المرفـوعيـن صلاحيـة التحكـم الكـاملـه بالاوامــر ✓** \n\n**⪼** `.تحكم آمن` \n**- اعطـاء المطـورين المرفـوعيـن صلاحيـة التحكـم الآمـن لـ الاوامــر الامنـه فقـط ✓** \n\n**⪼** `.تحكم` + اسم الامـر\n**- اعطـاء المطـورين المرفـوعيـن صلاحيـة التحكـم بأمـر واحـد فقـط او عـدة اوامـر معينـه ✓ .. مثـال (.تحكم ايدي) او (.تحكم ايدي كتم)**\n\n**⪼** `.ايقاف تحكم كامل` \n**- ايقـاف صلاحيـة التحكـم الكـاملـه بالاوامــر للمطـورين المرفـوعيـن ✓** \n\n**⪼** `.ايقاف تحكم آمن` \n**- ايقـاف صلاحيـة التحكـم الآمـن لـ الاوامــر الآمنـه للمطـورين المرفـوعيـن ✓** \n\n**⪼** `.ايقاف تحكم` + اسم الامـر \n**- ايقـاف صلاحيـة التحكـم المعطـاه لـ امـر واحـد فقـط او عـدة اوامـر للمطـورين المرفـوعيـن ✓ .. مثـال (.ايقاف تحكم ايدي) او (.ايقاف تحكم ايدي كتم)** \n\n**⪼** `.التحكم`  /  `.التحكم المعطل` \n**- لـ عـرض قائمـة بالاوامـر المسمـوحـه والغيـر مسمـوحـه للمطـوريـن التحكـم فيهـا 🛃🚷** \n\n𓆩 Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 𓆪"
+    zilzal = [[Button.inline("رجــوع", data="aahmed")]]
+    await zedub.edit(text, buttons=zilzal, link_preview=False)
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"ahmad19")))
+@check_owner
+async def zed_handler(zedub):
+    text = "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - قـائمــة الاوامــر الـذاتيــة .\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆\n**⪼** `.تفعيل الذاتيه`\n**لـ تفعيـل الحفظ التلقائي للذاتيـه**\n**سوف يقوم حسابك بحفظ الذاتيه تلقائياً في حافظة حسابك عندما يرسل لك اي شخص ميديـا ذاتيـه**\n\n**⪼** `.تعطيل الذاتيه`\n**لـ تعطيـل الحفظ التلقائي للذاتيـه**\n\n**⪼** `.ذاتيه`\n**بالـرد ؏ــلى صـوره ذاتيـه لحفظهـا في حال كان امر الحفظ التلقائي معطـل**\n\n\n**⪼** `.اعلان`\n**الامـر + الوقت بالدقائق + الرسـاله**\n**امـر مفيـد لجماعـة التمويـل لـ عمـل إعـلان مـؤقت بالقنـوات**\n\n𓆩 Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 𓆪"
     zilzal = [[Button.inline("رجــوع", data="aahmed")]]
     await zedub.edit(text, buttons=zilzal, link_preview=False)
 

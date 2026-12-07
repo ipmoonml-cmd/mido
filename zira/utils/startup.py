@@ -15,7 +15,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 from random import randint
-from datetime import datetime as dt
+from datetime import datetime as dt, timezone
 from zoneinfo import ZoneInfo
 
 from zira.helpers.utils.http import aget
@@ -85,7 +85,14 @@ async def autoname():
     zelzal = await bot.get_me()
     zzname = f"{zelzal.first_name}"
     tz = Config.TZ
-    tzDateTime = dt.now(ZoneInfo(tz))
+    try:
+        tzDateTime = dt.now(ZoneInfo(tz))
+    except Exception:
+        # Windows has no system tz database (it needs the `tzdata` package);
+        # fall back to UTC so autoname still sets ALIVE_NAME instead of
+        # crashing the whole startup.
+        LOGS.warning(f"المنطقة الزمنية {tz} غير متوفرة — سيتم استخدام UTC")
+        tzDateTime = dt.now(timezone.utc)
     zdate = tzDateTime.strftime('%Y/%m/%d')
     militaryTime = tzDateTime.strftime('%H:%M')
     ztime = dt.strptime(militaryTime, "%H:%M").strftime("%I:%M %p")
