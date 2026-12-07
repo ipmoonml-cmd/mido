@@ -5,7 +5,7 @@
 #  Source:        requirements.txt (pinned direct dependencies)
 #  Method:        pip install --dry-run --report  (real resolver, no installs)
 #  Platform:      linux · Python 3.12.3
-#  Generated at:  2026-12-06 22:27 UTC
+#  Generated at:  2026-12-07 07:54 UTC
 #
 #  - This is a resolution for the platform above; on Windows use
 #    requirements.txt (the Linux-only extras below are skipped by markers).
@@ -48,7 +48,7 @@ Markdown==3.11
 mautrix==0.21.1
 motor==3.7.1
 multidict==6.9.1
-ntgcalls==2.2.5
+ntgcalls==3.0.7
 numpy==2.5.3
 packaging==26.4
 pillow==13.0.0
@@ -56,11 +56,11 @@ platformdirs==4.14.9
 prettytable==3.18.0
 propcache==0.5.4
 psutil==7.2.2
-py-tgcalls==2.3.3
+py-tgcalls==3.0.1
 pyaes==1.6.1
 pyasn1==0.6.5
-pydantic==2.13.5
-pydantic_core==2.46.5
+pydantic==2.14.4
+pydantic_core==2.50.5
 pydub==0.25.1
 pyfiglet==1.0.4
 pymediainfo-pyrofork==6.0.2
