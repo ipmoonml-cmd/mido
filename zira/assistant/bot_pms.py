@@ -23,6 +23,11 @@ from ..sql_helper.bot_pms_sql import (
     get_user_reply,
 )
 from ..sql_helper.bot_starters import add_starter_to_db, get_starter_details
+from ..sql_helper.chat_sessions_sql import (
+    get_session,
+    get_session_by_target,
+    is_session_open,
+)
 from ..sql_helper.globals import delgvar, gvarstatus
 from . import BOTLOG, BOTLOG_CHATID
 from .botmanagers import ban_user_from_bot
@@ -31,6 +36,18 @@ LOGS = logging.getLogger(__name__)
 
 plugin_category = "البوت"
 botusername = Config.TG_BOT_USERNAME
+
+
+def _owner_display_name():
+    """Display name of the owner (session account), for messages."""
+    try:
+        if zedub.me is not None:
+            return get_display_name(zedub.me)
+    except Exception:
+        pass
+    if Config.OWNER_USERNAME:
+        return f"@{Config.OWNER_USERNAME}"
+    return "المالك"
 
 
 class FloodConfig:
@@ -121,11 +138,11 @@ async def bot_start(event):
             start_msg = f"**⌔ مـرحباً بـك عزيـزي  {mention} **\
                         \n\n**⌔ انـا البـوت الخـاص بـ** {my_fullname}\
                         \n**⌔ يمكنك التواصـل مـع مـالكـي مـن هنـا 💌.**\
-                        \n**⌔ فقـط ارسـل رسـالتك وانتظـر الـرد 📨.**"
+                        \n**⌔ اضغـط زر 💬 تواصل شات لبدء محادثة مع المالك 📨.**\
+                        \n**⌔ أو اكتب «توصل مع @اسم» للتواصل مع حساب معين 💬.**"
         buttons = [
-            (
-                Button.url(zz_txt, f"https://t.me/{zz_ch}")
-            )
+            [Button.url(zz_txt, f"https://t.me/{zz_ch}")],
+            [Button.inline("💬 تواصل شات", data="chat_connect")],
         ]
     else:
         start_msg = "**⌔ مـرحبـاً سيـدي المـالك 🧑🏻‍💻..**\n**⌔ انا البـوت المسـاعـد الخـاص بـك 🤖🦾**\n**⌔ يستطيـع اي شخص التواصل بك من خـلالي 💌**\n\n**⌔ لرؤيـة اوامـري الخاصـه بـك اضغـط :  /help **"
@@ -165,7 +182,31 @@ async def bot_pms(event):  # sourcery no-metrics
     if check_is_black_list(chat.id):
         return
     if chat.id != Config.OWNER_ID:
-        msg = await event.forward_to(Config.OWNER_ID)
+        # /end is handled by chat_service — don't forward the command text itself
+        if event.text and event.text.strip() == "/end":
+            return
+        # "توصل مع" is handled by chat_service — don't forward the command text itself
+        if event.text and re.match(r"^توصل مع\s+\S", event.text.strip()):
+            return
+        # Two-way routing: am I the requester (my session) or the target?
+        dest_id = None
+        dest_name = None
+        my_session = get_session(chat.id)
+        if my_session is not None and my_session.status == "open":
+            dest_id = my_session.target_id or Config.OWNER_ID
+            dest_name = my_session.target_name or _owner_display_name()
+        else:
+            incoming = get_session_by_target(chat.id)
+            if incoming is not None:
+                dest_id = incoming.user_id
+                dest_name = incoming.first_name
+        if dest_id is None:
+            await event.reply(
+                "اضغط زر 💬 تواصل شات الأول لبدء محادثة مع المالك.",
+                buttons=[[Button.inline("💬 تواصل شات", data="chat_connect")]],
+            )
+            return
+        msg = await event.forward_to(dest_id)
         try:
             add_user_to_db(msg.id, get_display_name(chat), chat.id, event.id, 0, 0)
         except Exception as e:
@@ -175,6 +216,7 @@ async def bot_pms(event):  # sourcery no-metrics
                     BOTLOG_CHATID,
                     f"**- سيـدي المطـور  🧑🏻‍💻**\n**- حدث خطـأ أثنـاء اشتـراك احـد المستخدميـن في البـوت المسـاعـد الخاص بك.**\n`{str(e)}`",
                 )
+        await event.reply(f"✅ تم الإرسال إلى {dest_name}")
     else:
         if event.text.startswith("/"):
             return

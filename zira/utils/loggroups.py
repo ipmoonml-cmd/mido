@@ -3,14 +3,24 @@
 - "تخزين السورس"  -> PRIVATE_GROUP_BOT_API_ID (main log group, BOTLOG_CHATID)
 - "تخزين الخاص"   -> PM_LOGGER_GROUP_ID (private-message log group)
 
-`ensure_log_groups(client)` creates whichever group is missing, saves its
-id as a gvar, and returns {var_name: (chat_id, invite_link)}.
-Persistence across Railway redeploys needs the ids as Railway variables;
-`persist_log_group_vars()` does that through the Railway API when the
-Railway token is configured (see zira/utils/railway.py).
+`ensure_log_groups(client)` creates-or-reuses whichever group is missing
+and saves its id as a gvar; it returns {var_name: (chat_id, invite_link)}.
+
+Create-once rule: a group is created ONLY the first time. On later
+starts the existing group is found by its exact title in the account's
+dialogs (`find_existing_log_group`) and reused — Telegram itself is the
+source of truth, so no duplicates are created even if the database is
+wiped or the Railway token was never set.
+
+Persistence across Railway redeploys: when the Railway token is
+configured, `persist_log_group_vars()` also saves the ids as Railway
+variables (see zira/utils/railway.py). Without the token the ids live
+only as gvars, and the dialog-name search is what prevents duplicates.
 """
 
 import logging
+
+from telethon.utils import get_peer_id
 
 from ..Config import Config
 from ..sql_helper.globals import addgvar, gvarstatus
@@ -46,11 +56,35 @@ def log_group_configured(var):
     return env_value != 0 or gvarstatus(var) is not None
 
 
+async def find_existing_log_group(client, name):
+    """Find an existing megagroup with this exact title. Returns its id or None.
+
+    Telegram itself is the source of truth: if a group with this name
+    already exists, reuse it instead of creating a duplicate. The id is
+    returned in the same -100... form that create_supergroup returns.
+    Any error (e.g. dialogs not reachable) is logged and yields None.
+    """
+    try:
+        async for dialog in client.iter_dialogs():
+            entity = dialog.entity
+            if dialog.title == name and getattr(entity, "megagroup", False):
+                return get_peer_id(entity)
+    except Exception as e:
+        LOGS.error(f"Failed to search dialogs for log group {name}: {e}")
+    return None
+
+
 async def ensure_log_groups(client):
-    """Create the missing log groups. Returns {var: (chat_id, link)}."""
+    """Create-or-reuse the missing log groups. Returns {var: (chat_id, link)}."""
     created = {}
     for var, name, descript in LOG_GROUP_SPECS:
         if log_group_configured(var):
+            continue
+        existing_id = await find_existing_log_group(client, name)
+        if existing_id is not None:
+            addgvar(var, existing_id)
+            created[var] = (existing_id, None)
+            LOGS.info(f"Reusing existing log group {name}: {existing_id}")
             continue
         result = await create_supergroup(
             name, client, Config.TG_BOT_USERNAME, descript, None
@@ -97,16 +131,17 @@ async def persist_log_group_vars(created):
 
 
 async def ensure_log_groups_startup(client):
-    """Startup hook: create missing log groups when Railway is configured.
+    """Startup hook: create-or-reuse the missing log groups.
 
-    Only runs when the Railway token is set, so the ids can be persisted
-    as Railway variables (otherwise a redeploy would create duplicates).
+    Always runs (no Railway token required): without the token the ids
+    live as gvars, and the dialog-name search in ensure_log_groups is
+    what prevents duplicates across redeploys even if the DB is wiped.
+    When the Railway token IS configured, the ids are additionally
+    persisted as Railway variables (which triggers a redeploy).
     """
-    if not railway_configured():
-        return {}
     if all(log_group_configured(var) for var, _n, _d in LOG_GROUP_SPECS):
         return {}
     created = await ensure_log_groups(client)
-    if created:
+    if created and railway_configured():
         await persist_log_group_vars(created)
     return created
