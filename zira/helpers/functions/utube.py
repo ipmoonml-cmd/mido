@@ -156,7 +156,7 @@ def social_download(url, audio_only=False, workdir=None):
             {"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}
         ]
     else:
-        opts["format"] = "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]/b"
+        opts["format"] = "bv*[vcodec^=avc1][height<=720][ext=mp4]+ba[ext=m4a]/b[vcodec^=avc1][height<=720][ext=mp4]/b[height<=720][ext=mp4]/b"
         opts["merge_output_format"] = "mp4"
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -252,10 +252,10 @@ def get_choice_by_id(choice_id, media_type: str):
         choice_str = "320"
         disp_str = "320 Kbps"
     elif choice_id == "mp4":
-        # Download best Webm / Mp4 format available or any other best if no mp4
-        # available
-        choice_str = "bestvideo[ext=webm]+251/bestvideo[ext=mp4]+(258/256/140/bestaudio[ext=m4a])/bestvideo[ext=webm]+(250/249)/best"
-        disp_str = "best(video+audio)[webm/mp4]"
+        # mp4 with H.264 (avc1) only, capped at 720p — Telegram plays H.264
+        # mp4 inline as a video; webm/AV1 arrive as a file or won't play.
+        choice_str = "bv*[vcodec^=avc1][height<=720][ext=mp4]+ba[ext=m4a]/b[vcodec^=avc1][height<=720][ext=mp4]/b[height<=720][ext=mp4]/b"
+        disp_str = "best(video+audio)[mp4]"
     else:
         disp_str = str(choice_id)
         choice_str = (
@@ -423,6 +423,11 @@ def _tubeDl(url: str, starttime, uid: str):
         ),
         #         "logger": LOGS,
         "format": uid,
+        "merge_output_format": "mp4",
+        # node is installed on the host: yt-dlp needs a JS runtime to
+        # decipher signatures, otherwise formats randomly go missing and
+        # downloads fail with "Requested format is not available".
+        "js_runtimes": ["node"],
         "writethumbnail": True,
         "prefer_ffmpeg": True,
         "postprocessors": [
@@ -463,6 +468,9 @@ def _mp3Dl(url: str, starttime, uid: str):
         "geo_bypass": True,
         "nocheckcertificate": True,
         "noplaylist": True,
+        # node is installed on the host: yt-dlp needs a JS runtime to
+        # decipher signatures, otherwise formats randomly go missing.
+        "js_runtimes": ["node"],
         "socket_timeout": YT_SOCKET_TIMEOUT,
         "retries": YT_RETRIES,
         "fragment_retries": YT_RETRIES,

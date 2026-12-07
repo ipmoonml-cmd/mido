@@ -100,7 +100,7 @@ async def _send_panel(event, text, buttons=None, link_preview=False):
         bot_username = Config.TG_BOT_USERNAME or "البوت المساعد"
         await event.client.send_message(
             event.chat_id,
-            f"{text}\n\n**⚠️ اللوحة دي بأزرار، والأزرار مبتشتغلش من حساب مستخدم — لازم تضغط /start على {bot_username} الأول، وبعدها اللوحة هتظهر في شات البوت.**",
+            f"{text}\n\n**⚠️ اللوحة بأزرار — اضغط /start على {bot_username} الأول، وبعدها هتظهر اللوحة في شات البوت.**",
             link_preview=link_preview,
         )
         return

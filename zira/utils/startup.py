@@ -175,10 +175,17 @@ async def startupmessage():
         delgvar("PMLOG")
     if gvarstatus("GRPLOG") and gvarstatus("GRPLOG") != "false":
         delgvar("GRPLOG")
+    # BOTLOG/BOTLOG_CHATID bound at module import are stale when the log
+    # groups were just created in this same run (apply_log_group_config
+    # refreshes zira.BOTLOG only) — read them fresh from the package.
+    import zira
+
+    _botlog = zira.BOTLOG
+    _botlog_chatid = zira.BOTLOG_CHATID
     try:
-        if BOTLOG:
+        if _botlog:
             Config.ZEDUBLOGO = await zedub.tgbot.send_file(
-                BOTLOG_CHATID,
+                _botlog_chatid,
                 "https://telegra.ph/file/f821d27af168206b472ad.mp4",
                 caption="**•⎆┊تـم بـدء تشغـيل سـورس Mido الخاص بك .. بنجاح 🧸♥️**",
             )
@@ -315,7 +322,16 @@ async def verifyLoggerGroup():
     """
     Will verify the both loggers group
     """
-    if not BOTLOG:
+    # BOTLOG/BOTLOG_CHATID bound at module import are stale when the log
+    # groups were just created in this same run (apply_log_group_config
+    # refreshes zira.BOTLOG only) — read them fresh from the package so
+    # verification actually runs on first run instead of early-returning.
+    import zira
+
+    _botlog = zira.BOTLOG
+    _botlog_chatid = zira.BOTLOG_CHATID
+    _pm_group = zira.PM_LOGGER_GROUP_ID
+    if not _botlog:
         # ── auto group creation removed ───────────────────────────────────
         # The original code created a brand new supergroup ("كروب السجل")
         # inside the user's account and then restarted the process.  That is
@@ -323,9 +339,9 @@ async def verifyLoggerGroup():
         # log group configured the bot simply logs to Saved Messages.
         return
     flag = False
-    if BOTLOG:
+    if _botlog:
         try:
-            entity = await zedub.get_entity(BOTLOG_CHATID)
+            entity = await zedub.get_entity(_botlog_chatid)
             if not isinstance(entity, types.User) and not entity.creator:
                 if entity.default_banned_rights.send_messages:
                     LOGS.info(
@@ -359,9 +375,9 @@ async def verifyLoggerGroup():
             "المجموعه الخاصه لفار الـ PRIVATE_GROUP_BOT_API_ID تم حفظه بنجاح و اضافه الفار اليه."
         )
         flag = True
-    if PM_LOGGER_GROUP_ID != -100:
+    if _pm_group != -100:
         try:
-            entity = await zedub.get_entity(PM_LOGGER_GROUP_ID)
+            entity = await zedub.get_entity(_pm_group)
             if not isinstance(entity, types.User) and not entity.creator:
                 if entity.default_banned_rights.send_messages:
                     LOGS.info(

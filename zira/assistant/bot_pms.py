@@ -230,7 +230,7 @@ async def bot_pms(event):  # sourcery no-metrics
                 )
         await event.reply(f"✅ تم الإرسال إلى {dest_name}")
     else:
-        if event.text.startswith("/"):
+        if event.text and event.text.startswith("/"):
             return
         reply_to = await reply_id(event)
         if reply_to is None:
@@ -367,7 +367,7 @@ async def handler(event):
 
 
 @zedub.bot_cmd(pattern="^/info$", from_users=Config.OWNER_ID)
-async def bot_start(event):
+async def bot_info(event):
     reply_to = await reply_id(event)
     if not reply_to:
         return await event.reply("**- بالـرد على رسـالة الشخـص للحصول على المعلومات . . .**")
@@ -540,6 +540,7 @@ async def settings_toggle(c_q: CallbackQuery):
 
 
 @zedub.bot_cmd(incoming=True, func=lambda e: e.is_private)
+@zedub.bot_cmd(edited=True, func=lambda e: e.is_private)
 async def antif_on_msg(event):
     if gvarstatus("bot_antif") is None:
         return

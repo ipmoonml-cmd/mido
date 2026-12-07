@@ -106,6 +106,7 @@ async def bot_broadcast(event):
         except FloodWaitError as e:
             await asyncio.sleep(e.seconds)
         except (BadRequestError, ValueError, ForbiddenError):
+            blocked_users.append(int(user.user_id))
             del_starter_from_db(int(user.user_id))
         except Exception as e:
             LOGS.error(str(e))
@@ -148,9 +149,9 @@ async def bot_broadcast(event):
         "الاسـتخـدام": "{tr}المشتركين",
     },
 )
-async def ban_starters(event):
+async def list_starters(event):
     "لـ جلب قائمـة بالاعضـاء المشتـركيـن في البـوت السـاعد الخـاص بك"
-    ulist = get_all_starters()
+    ulist = get_all_starters() or []
     if len(ulist) == 0:
         return await edit_delete(event, "**- لايــوجد مشتـركين بالبـوت بعـد**")
     msg = "**- قـائمـة مشتـركيـن البـوت المسـاعـد الخـاص بـك :\n\n**"
@@ -160,7 +161,7 @@ async def ban_starters(event):
 
 
 @zedub.bot_cmd(pattern="^/ban\\s+([\\s\\S]*)", from_users=Config.OWNER_ID)
-async def ban_botpms(event):
+async def ban_botpm(event):
     user_id, reason = await get_user_and_reason(event)
     reply_to = await reply_id(event)
     if not user_id:
@@ -191,7 +192,7 @@ async def ban_botpms(event):
 
 
 @zedub.bot_cmd(pattern="^/unban(?:\\s|$)([\\s\\S]*)", from_users=Config.OWNER_ID)
-async def ban_botpms(event):
+async def unban_botpm(event):
     user_id, reason = await get_user_and_reason(event)
     reply_to = await reply_id(event)
     if not user_id:
@@ -222,9 +223,9 @@ async def ban_botpms(event):
         "الاسـتخـدام": "{tr}المحظورين",
     },
 )
-async def ban_starters(event):
+async def list_banned(event):
     "لـ جلب قائمـة بالمستخـدمين المحظـورين من بـوتك المسـاعـد"
-    ulist = get_all_bl_users()
+    ulist = get_all_bl_users() or []
     if len(ulist) == 0:
         return await edit_delete(event, "**- لـم تقـم بحظـر احـد بعـد**")
     msg = "**- قـائمـة محظـورين البـوت المسـاعـد الخـاص بـك :\n\n**"

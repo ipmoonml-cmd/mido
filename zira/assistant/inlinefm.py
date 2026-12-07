@@ -19,6 +19,15 @@ CC = []
 PATH = []  # using list method for some reason
 thumb_image_path = os.path.join(Config.TMP_DOWNLOAD_DIRECTORY, "thumb_image.jpg")
 
+async def _fm_path(event):
+    """Current file-manager path, or None (with an alert) when the file
+    manager was never opened — stale callbacks used to crash on PATH[0]."""
+    if not PATH:
+        await event.answer("افتح مدير الملفات الأول", alert=False)
+        return None
+    return PATH[0]
+
+
 
 # freaking selector
 def add_s(msg, num: int):
@@ -140,7 +149,9 @@ def get_manager(path, num: int):
 @zedub.tgbot.on(CallbackQuery(pattern="fmback"))
 @check_owner
 async def back(event):
-    path = PATH[0]
+    path = await _fm_path(event)
+    if path is None:
+        return
     paths = path.split("/")
     if paths[-1] == "":
         paths.pop()
@@ -165,7 +176,9 @@ async def up(event):
         await event.answer("هـذا ملـف ياغبـي ؟!", alert=True)
     else:
         num1 = int(num) - 1
-        path = PATH[0]
+        path = await _fm_path(event)
+    if path is None:
+        return
         msg, buttons = get_manager(path, num1)
         await asyncio.sleep(1)
         await event.edit(msg, buttons=buttons)
@@ -179,7 +192,9 @@ async def down(event):
     if num == "File":
         await event.answer("هـذا ملـف ياغبـي ؟!", alert=True)
     else:
-        path = PATH[0]
+        path = await _fm_path(event)
+    if path is None:
+        return
         num1 = int(num) + 1
         msg, buttons = get_manager(path, num1)
         await asyncio.sleep(1)
@@ -194,7 +209,9 @@ async def forth(event):
     if npath == "File":
         await event.answer("هـذا ملـف ياغبـي ؟!", alert=True)
     else:
-        path = PATH[0]
+        path = await _fm_path(event)
+    if path is None:
+        return
         npath = npath[2:-4]
         rpath = f"{path}/{npath}"
         num = 1
@@ -208,7 +225,9 @@ async def forth(event):
 @check_owner
 async def remove(event):
     fn, num = (event.pattern_match.group(1).decode("UTF-8")).split("|", 1)
-    path = PATH[0]
+    path = await _fm_path(event)
+    if path is None:
+        return
     if fn == "File":
         paths = path.split("/")
         if paths[-1] == "":
@@ -235,7 +254,9 @@ async def remove(event):
 @zedub.tgbot.on(CallbackQuery(pattern="fmsend"))
 @check_owner
 async def send(event):
-    path = PATH[0]
+    path = await _fm_path(event)
+    if path is None:
+        return
     startTime = time.time()
     attributes, mime_type = get_attributes(str(path))
     ul = io.open(Path(path), "rb")
@@ -259,7 +280,7 @@ async def send(event):
         attributes=attributes,
         force_file=False,
         thumb=await event.client.upload_file(thumb_image_path)
-        if thumb_image_path
+        if os.path.exists(thumb_image_path)
         else None,
     )
     await event.edit("hi", file=media)
@@ -274,7 +295,9 @@ async def cut(event):
         return await event.answer(f"قم بـ لصق {CC[1]} اولا")
     else:
         if f == "File":
-            npath = PATH[0]
+            npath = await _fm_path(event)
+            if npath is None:
+                return
             paths = npath.split("/")
             if paths[-1] == "":
                 paths.pop()
@@ -288,7 +311,9 @@ async def cut(event):
             CC.append(npath)
             await event.answer(f"- جـارِ نقـل المسـار {npath} ...")
         else:
-            path = PATH[0]
+            path = await _fm_path(event)
+            if path is None:
+                return
             npath = f[2:-4]
             rpath = f"{path}/{npath}"
             CC.append("cut")
@@ -308,7 +333,9 @@ async def copy(event):
         return await event.answer(f"قم بـ لصق {CC[1]} اولا")
     else:
         if f == "File":
-            npath = PATH[0]
+            npath = await _fm_path(event)
+            if npath is None:
+                return
             paths = npath.split("/")
             if paths[-1] == "":
                 paths.pop()
@@ -322,7 +349,9 @@ async def copy(event):
             CC.append(npath)
             await event.answer(f"- جـارِ نسـخ المسـار {path} ...")
         else:
-            path = PATH[0]
+            path = await _fm_path(event)
+            if path is None:
+                return
             npath = f[2:-4]
             rpath = f"{path}/{npath}"
             CC.append("copy")
@@ -338,7 +367,9 @@ async def copy(event):
 @check_owner
 async def paste(event):
     n = event.pattern_match.group(1).decode("UTF-8")
-    path = PATH[0]
+    path = await _fm_path(event)
+    if path is None:
+        return
     if CC:
         if CC[0] == "cut":
             cmd = f"mv '{CC[1]}' '{path}'"
@@ -347,6 +378,6 @@ async def paste(event):
         await _zedutils.runcmd(cmd)
         msg, buttons = get_manager(path, n)
         await event.edit(msg, buttons=buttons)
-        CC.clear
+        CC.clear()
     else:
         await event.answer("انت لم تقم بنسخ اي شي لعمل له لصق ؟!")

@@ -56,14 +56,22 @@ SONG_SENDING_STRING = "<b>╮ جـارِ تحميـل المقطـٓع الصٓ�
 # =========================================================== #
 
 video_opts = {
-    "format": "best",
+    # mp4 with H.264 (avc1) first, capped at 720p — Telegram plays H.264 mp4
+    # inline as a video; plain "best" often picks webm/AV1 which arrives as
+    # a file or won't play. The last fallback keeps other sites working
+    # when they have no mp4.
+    "format": "bv*[vcodec^=avc1][height<=720][ext=mp4]+ba[ext=m4a]/b[vcodec^=avc1][height<=720][ext=mp4]/b[height<=720][ext=mp4]/b[height<=720]/b",
+    "merge_output_format": "mp4",
     "addmetadata": True,
     "writethumbnail": True,
     "prefer_ffmpeg": True,
     "geo_bypass": True,
     "nocheckcertificate": True,
+    # node is installed on the host: yt-dlp needs a JS runtime to decipher
+    # signatures, otherwise formats randomly go missing and downloads fail
+    # with "Requested format is not available".
+    "js_runtimes": ["node"],
     "postprocessors": [
-        {"key": "FFmpegVideoConvertor", "preferedformat": "mp4"},
         {"key": "FFmpegMetadata"},
     ],
     "outtmpl": "zed_ytv.mp4",
@@ -439,31 +447,27 @@ async def download_video(event):
                 f"**╮ ❐ جـارِ التحضيـر للـرفع انتظـر ...𓅫╰**:\
                 \n**{ytdl_data['title']}**"
             )
-            ul = io.open(f, "rb")
+            # Send as a real Telegram video (not a document): Telethon
+            # detects the mp4 + video attributes and delivers it as a
+            # playable video message.
             c_time = time()
-            attributes, mime_type = await fix_attributes(
-                f, ytdl_data, supports_streaming=True
-            )
-            uploaded = await event.client.fast_upload_file(
-                file=ul,
-                progress_callback=lambda d, t: asyncio.get_running_loop().create_task(
-                    progress(
-                        d, t, zedevent, c_time, "Upload :", file_name=ytdl_data["title"]
-                    )
-                ),
-            )
-            ul.close()
-            media = types.InputMediaUploadedDocument(
-                file=uploaded,
-                mime_type=mime_type,
-                attributes=attributes,
-            )
             await event.client.send_file(
                 event.chat_id,
-                file=media,
-                reply_to=reply_to_id,
+                file=str(f),
                 caption=f'**- المقطــع :** `{ytdl_data["title"]}`',
-                thumb=zedthumb,
+                supports_streaming=True,
+                thumb=str(zedthumb) if zedthumb else None,
+                reply_to=reply_to_id,
+                progress_callback=lambda d, t: asyncio.get_running_loop().create_task(
+                    progress(
+                        d,
+                        t,
+                        zedevent,
+                        c_time,
+                        "Upload :",
+                        file_name=ytdl_data["title"],
+                    )
+                ),
             )
             os.remove(f)
             if zedthumb:

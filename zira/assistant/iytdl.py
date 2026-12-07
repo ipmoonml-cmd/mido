@@ -289,10 +289,16 @@ async def _download_video(event):
         vid = get_yt_video_id(yt_url)
         if vid:
             thumb_pic = str(await pool.run_in_thread(download)(await get_ytthumb(vid)))
-    attributes, mime_type = get_attributes(str(_fpath))
-    ul = io.open(Path(_fpath), "rb")
-    uploaded = await event.client.fast_upload_file(
-        file=ul,
+    # Send as a real Telegram video (not a document): Telethon detects the
+    # mp4 + video attributes and delivers it as a playable video message.
+    await event.client.send_file(
+        event.chat_id,
+        file=str(_fpath),
+        caption=title,
+        supports_streaming=True,
+        thumb=thumb_pic,
+        reply_to=reply_to_id,
+        parse_mode="html",
         progress_callback=lambda d, t: asyncio.get_running_loop().create_task(
             progress(
                 d,
@@ -303,23 +309,6 @@ async def _download_video(event):
                 file_name=os.path.basename(Path(_fpath)),
             )
         ),
-    )
-    ul.close()
-    media = types.InputMediaUploadedDocument(
-        file=uploaded,
-        mime_type=mime_type,
-        attributes=attributes,
-        force_file=False,
-        thumb=await event.client.upload_file(thumb_pic) if thumb_pic else None,
-    )
-    # الكابشن: اسم المقطع بس، من غير أي كتابة جنبه
-    await event.client.send_file(
-        event.chat_id,
-        file=media,
-        caption=title,
-        supports_streaming=True,
-        reply_to=reply_to_id,
-        parse_mode="html",
     )
     for _path in [_fpath, thumb_pic]:
         try:
