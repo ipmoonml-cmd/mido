@@ -181,31 +181,6 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"spamzzz")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر النشــر التكـراري 🌐 .
-
-
-**- اوامـر نشـر السوبـرات :**
-**⪼** `.مكرر` + الوقت بالثواني + العدد + النص
-**الامـر بـدون علامـة + .. استخـدم الامـر داخـل مجموعـة السوبـر ✓**
-
-**⪼** `.ايقاف التكرار`
-**لـ ايقـاف النشـر التلقـائي في السوبـر ✓**
-
-
-**- الوصـف :**
-**امـر مكـرر** هي عبارة عن امر تكرار تسمح لـ البوت الموجود بحسابك بنشـر منشورات بتكرار معين في مجموعات السوبر والبيع والشراء
-
-
-**- الاستخـدام :**
-ارسـل احـد الاوامـر اعـلاه""",
-        buttons=[
-            [Button.inline("رجوع", data="ZEDHELP")],
-        ],
-    link_preview=False)
 
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pointzzz")))
 @check_owner
@@ -1177,7 +1152,7 @@ async def _(event):
             ],
             [
                 Button.inline("رسائلي/رسائله", data="msgvr"),
-                Button.inline("اسمي/اسمه", data="delmsgvr"),
+                Button.inline("اسمي/اسمه", data="namevr"),
             ],
             [
                 Button.inline("حذف رسائلي", data="delmsgvr"),
@@ -1302,7 +1277,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"msgvr")))
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"namevr")))
 @check_owner
 async def _(event):
     await event.edit(
@@ -2466,541 +2441,78 @@ async def _(event):
     link_preview=False)
 
 
+DL_MENU = "✧ اليك عزيزي شروحات اوامر البحث والتحميل من جميع مواقع الـ سوشل ميديا: ✧\n⋆┄─┄─┄─┄┄─┄─┄─┄─┄┄⋆"
+DL_BUTTONS = [
+    [Button.inline("تحميل من يوتيوب", data="dl_yt")],
+    [Button.inline("انستا", data="dl_insta"), Button.inline("تيك توك", data="dl_tiktok")],
+    [Button.inline("🎛 تحميل من جميع المنصات", data="dl_all")],
+    [Button.inline("ثريدز", data="dl_threads"), Button.inline("بنترست", data="dl_pinterest")],
+    [Button.inline("فيس بوك", data="dl_fb"), Button.inline("تويتر", data="dl_tw")],
+    [Button.inline("سناب شات", data="dl_snap")],
+    [Button.inline("تحميل متحركات", data="dl_gif"), Button.inline("تحميل صور", data="dl_pics")],
+    [Button.inline("تحميل ستوريات تيليجرام", data="dl_stories")],
+    [Button.inline("بحث قنوات + مجموعات", data="dl_searchch")],
+    [Button.inline("بحث كلمه داخل المجموعة", data="dl_searchword")],
+    [Button.inline("رجوع", data="ZEDHELP")],
+]
+
+
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"zdownload")))
 @check_owner
 async def zed_help(event):
     zelzal = "⤶ عـذراً عـزيـزي 🤷🏻‍♀\n⤶ هـذه اللوحه لا تشتغل في الخاص\n⤶ لـ إظهـار لوحـة المسـاعـدة 👇\n\n⤶ ارســل (.مساعده) في اي مجمـوعـه"
     try:
-        await event.edit(
-            "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .\n\n**⎉╎اليك عـزيـزي شـࢪوحـات اوامـر البحث والتحميـل من جميـع مواقـع الـ سوشـل ميديـا :**\n\n",
-            buttons=[
-                [
-                    Button.inline("فيديو", data="vedzed"),
-                    Button.inline("بحث", data="songzed"),
-                ],
-                [
-                    Button.inline("بحث انلايـن", data="youini"),
-                ],
-                [
-                    Button.inline("تحميل صوت", data="downsou"),
-                    Button.inline("تحميل فيديو", data="downved"),
-                ],
-                [
-                    Button.inline("بحث بـ الصوت", data="shazam"),
-                ],
-                [
-                    Button.inline("متحركات", data="giff"),
-                    Button.inline("ملصقات", data="stickkers"),
-                    Button.inline("صور", data="pictures"),
-                ],
-                [
-                    Button.inline("يوتيوب", data="youtubb"),
-                    Button.inline("ساوند كلود", data="soundcloud"),
-                ],
-                [
-                    Button.inline("انستا", data="insta"),
-                    Button.inline("بنترست", data="pentrist"),
-                ],
-                [
-                    Button.inline("لايكي", data="likee"),
-                    Button.inline("تيك توك", data="tiktok"),
-                ],
-                [
-                    Button.inline("فيس بوك", data="facebook"),
-                    Button.inline("تويتر", data="tweter"),
-                ],
-                [Button.inline("سناب شات", data="snapchat")],
-                [
-                    Button.inline("كتـاب", data="bookzzz"),
-                    Button.inline("منشور مقيد", data="savzzz"),
-                    Button.inline("ستوري", data="storyzzz"),
-                ],
-                [
-                    Button.inline("بحث قنوات + مجموعات", data="telech"),
-                ],
-                [
-                    Button.inline("بحث كلمه داخل المجموعة", data="telecg"),
-                ],
-                [Button.inline("رجوع", data="ZEDHELP")],
-            ],
-        link_preview=False)
+        await event.edit(DL_MENU, buttons=DL_BUTTONS, link_preview=False)
     except Exception:
         await event.answer(zelzal, cache_time=0, alert=True)
 
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"songzed")))
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"dl_main")))
 @check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.بحث`
-**⪼** `.اغنيه`
+async def dl_main_handler(event):
+    await event.edit(DL_MENU, buttons=DL_BUTTONS)
 
-**- الوصـف :**
-لـ البحث وتحميـل الاغاني والمقاطـع الصوتيـه من يوتيـوب
 
-**- الاستخـدام :**
-`.بحث` + اسـم الاغنيـه
 
-**- مثـال :**
-`.بحث حسين الجسمي احبك`""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"vedzed")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.فيديو`
-
-**- الوصـف :**
-لـ البحث وتحميـل مقاطـع الفيديـو مـن اليوتيـوب
-
-**- الاستخـدام :**
-`.فيديو` + اسـم المقطـع
-
-**- مثـال :**
-`.فيديو حسين الجسمي احبك`""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
 
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"youini")))
 @check_owner
 async def _(event):
     await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.يوت`
-
-**- الوصـف :**
-لـ البحث وتحميـل مقاطـع الصـوت والفيديـو
-والافـلام والمسلسلات مـن يوتيـوب
-بعـدة صيـغ عبـر لوحـة انلايـن شفافـه
-
-هذا الامر يدعم تحميل مقاطع صوت وفيديو عالية الدقه
-تصـل الى 5 جيجابايت وبسرعه تحميـل عاليـه
-
-**- ملاحظـه :**
-اللوحـه تشتغل فقط في المجموعات وليس في الخاص ⚠️
-للبحث عن الاغاني في الخاص
-استخدم امر (.بحث) او (.فيديو)
-
-**- الاستخـدام :**
-`.يوت` + اسـم المقطع او الاغنيه
-`.يوت` بالـرد على رابـط
-
-**- مثـال :**
-`.يوت مسلسل الغازي عثمان الحلقه 1`""",
+        "ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - كليشـة الايـدي 🪪 .\n\n**⎉╎اليك عـزيـزي شـࢪوحـات اوامـر كليشـة الايـدي :**\n\n",
         buttons=[
-            [Button.inline("رجوع", data="zdownload")],
+            [
+                Button.inline("رمز ايدي", data="rmsavar"),
+                Button.inline("عنوان ايدي", data="enoanvar"),
+            ],
+            [
+                Button.inline("خط ايدي", data="katvar"),
+            ],
+            [Button.inline("رجوع", data="sourcevar")],
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"downsou")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.تحميل صوت`
-
-**- الوصـف :**
-لـ تحميـل المقـاطع الصـوتيه من يوتيـوب عبر الرابـط
-
-**- الاستخـدام :**
-`.تحميل صوت` + رابـط
-`.تحميل صوت` بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"downved")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.تحميل فيديو`
-
-**- الوصـف :**
-لـ تحميـل مقـاطع الفيديـو من يوتيـوب عبر الرابـط
-
-**- الاستخـدام :**
-`.تحميل فيديو` + رابـط
-`.تحميل فيديو` بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"shazam")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.ابحث`
-
-**- الوصـف :**
-لـ البحث بالصوت عبر Shazam عن مصـادر الاغـاني والمقاطـع الصوتيـه
-حيث يقوم بجلب اسم الفنلن وصورته ورابـط المقطـع
-هذا الامر يفيدك اذا كنت تبحث عن اغنيه او موسيقى لا تعرف اسمهـا
-
-**- الاستخـدام :**
-`.ابحث` **بالـرد ع بصمـه او تسجيل صوتي**""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"giff")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.متحركه`
-
-**- الوصـف :**
-لـ تحميـل صـور متحركـه من جـوجـل ..
-
-**- الاستخـدام :**
-`.متحركه` + كلمـه""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"stickkers")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.ملصقات`
-
-**- الوصـف :**
-لـ البحث عـن حـزم الملصقـات علـى تيليجـرام ..
-
-**- ملاحظـه :**
-الامـر يقبـل بحث عـربي + انكلـش
-
-**- الاستخـدام :**
-`.ملصقات` + كلمـه
-
-**- مثــال :**
-`.ملصقات احمد البشير`""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pictures")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.صور`
-
-**- الوصـف :**
-لـ البحث وتحميـل الصـور والخلفيـات من جـوجـل بدقـه HD ..
-
-**- ملاحظـه :**
-هـذا الامـر حصـري فقط وخاص بـ سـورس Mido بقية السورسات ماتحمـل دقـة HD ؟!
-
-**- الاستخـدام :**
-`.صور` + كلمـه
-
-**- مثــال :**
-`.صور صدام حسين`""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"youtubb")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.يوتيوب`
-
-**- الوصـف :**
-لـ البحـث عـن روابــط بالكلمــه المحــدده علـى يـوتيــوب
-
-**- ملاحظـه :**
-هذا الامر فقط يجلب لك نتائج بحث عن كلمـه على يوتيوب ولا يقم بتحميل المطلوب
-
-**- الاستخـدام :**
-`.يوتيوب` + كلمـه
-`.يوتيوب` + عـدد + كلمـه""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"soundcloud")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.ساوند`
-
-**- الوصـف :**
-لـ تحميـل الاغـاني مـن سـاونـد كـلـود عـبر الرابـط
-
-**- الاستخـدام :**
-`.ساوند` + رابـط
-`.ساوند` بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"insta")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.انستا`
-`.تحميل صوت`
-`.تحميل فيديو`
-
-**- الوصـف :**
-لـ تحميـل الصـور ومقاطـع الصـوت والفيديـو والستوريـات مـن انستجـرام عبر الرابـط
-
-**- الاستخـدام :**
-`.انستا` + رابـط
-`.انستا` بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pentrist")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.بنترست`
-
-**- الوصـف :**
-لـ تحميـل الصــور ومقـاطـع الفيـديـو مـن بنتـرسـت عـبر الرابـط
-
-**- الاستخـدام :**
-`.بنترست` + رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"likee")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.لايكي`
-
-**- الوصـف :**
-لـ تحميـل مقـاطـع الفيـديــو مـن لايكـي عـبر الرابـط
-
-**- الاستخـدام :**
-`.لايكي` + رابـط
-`.لايكي` + بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"tiktok")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.تيك`
-
-**- الوصـف :**
-لـ تحميـل مقـاطـع الفيـديــو مـن تيـك تـوك عـبر الرابـط
-
-**- الاستخـدام :**
-`.تيك` + رابـط
-`.تيك` + بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"facebook")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.فيس`
-
-**- الوصـف :**
-لـ تحميـل مقـاطـع الفيـديــو مـن فيس بـوك عـبر الرابـط
-
-**- الاستخـدام :**
-`.فيس` **+ رابـط او بالـرد ع رابـط**""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"tweter")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.تويتر`
-
-**- الوصـف :**
-لـ تحميـل مقاطـع الفيديـو من تويتـر عبـر الرابـط
-
-**- الاستخـدام :**
-`.تويتر` + رابـط
-`.تويتر` + بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"snapchat")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.سناب`
-
-**- الوصـف :**
-لـ تحميـل مقاطـع الفيديـو من سنـاب شـات عبـر الرابـط
-
-**- الاستخـدام :**
-`.سناب` + رابـط
-`.سناب` + بالـرد ع رابـط""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"bookzzz")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر تحميـل الكتب 📕 .
-**- الامـر :**
-**⪼** `.كتاب`
-
-**- الوصـف :**
-لـ البحث وتحميـل جميـع أنـواع الكتب او اي كتـاب ببـالك مـن جـوجـل
-
-**- الاستخـدام :**
-`.كتاب` + اسـم الكتـاب""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"savzzz")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.حفظ`
-
-**- الوصـف :**
-لـ تحميـل أي منشـور او محتـوى مقيـد من القنـوات والمجموعـات المقيـده
-
-**- الاستخـدام :**
-`.حفظ` + رابـط المنشـور المقيـد""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"storyzzz")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر البحـث والتحميــل 🛰 .
-**- الامـر :**
-**⪼** `.s`
-
-**- الوصـف :**
-لـ تحميـل ستـوري أي حسـاب ع تيليجـرام عبـر الرابـط
-
-**- الاستخـدام :**
-`.s` + رابـط الستـوري""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"telech")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر بحـث تيليـجـرام 🛰 .
-**- الامـر :**
-**⪼** `.تلي` **+ كلمـة**
-
-**- الوصـف :**
-امـر ممطـروق وحصريـاً ع سـورس Mido فقـط
-لـ البحث عـن قنـوات + مجموعـات تيليجـرام بالكلمـة
-حيث يقـوم بجلب قائمـة بـ روابـط القنـوات والمجموعـات
-
-**- الاستخـدام :**
-`.تلي` + كلمـة
-
-**- مثــال :**
-`.تلي تطبيقات`
-`.تلي برمجه`""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
-
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"telecg")))
-@check_owner
-async def _(event):
-    await event.edit(
-        """ᯓ Mido 𝗨𝘀𝗲𝗿𝗯𝗼𝘁 - اوامــر بحـث تيليـجـرام 🛰 .
-**- الامـر :**
-**⪼** `.كلمه` **+ الكلمـة**
-
-**- الوصـف :**
-امـر ممطـروق وحصريـاً ع سـورس Mido فقـط
-لـ البحث عـن كلمـه او نـص محـدد داخـل المجموعـة
-حيث يقـوم بجلب قائمـة بـ روابـط الرسـائل
-
-**- الاستخـدام :**
-`.كلمه` + الكلمـة
-
-**- مثــال :**
-`.كلمه` ثم اسمـك او يـوزرك""",
-        buttons=[
-            [Button.inline("رجوع", data="zdownload")],
-        ],
-    link_preview=False)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @zedub.tgbot.on(CallbackQuery(data=re.compile(rb"funzed")))
@@ -3610,7 +3122,7 @@ async def _(event):
         ],
     link_preview=False)
 
-@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"pmvar")))
+@zedub.tgbot.on(CallbackQuery(data=re.compile(rb"^pmvar$")))
 @check_owner
 async def _(event):
     await event.edit(
