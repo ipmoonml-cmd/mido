@@ -13,7 +13,6 @@ from time import time
 
 import ujson
 from telethon import Button, types
-from telethon.errors import BotResponseTimeoutError
 from telethon.events import CallbackQuery
 from telethon.utils import get_attributes
 from wget import download
@@ -30,8 +29,10 @@ from ..helpers.functions.utube import (
     _tubeDl,
     download_button,
     get_choice_by_id,
+    get_yt_video_id,
     get_ytthumb,
     yt_search_btns,
+    yt_search_entries,
 )
 from ..plugins import BOTLOG_CHATID
 
@@ -43,18 +44,26 @@ YOUTUBE_REGEX = re.compile(
 PATH = "./zira/cache/ytsearch.json"
 plugin_category = "البوت"
 
-
-@zedub.zed_cmd(
-    pattern=r"يوت(?:\s|$)([\s\S]*)",
-    command=("يوت", plugin_category),
-    info={
-        "header": "ytdl with inline buttons.",
-        "description": "To search and download youtube videos by inline buttons.",
-        "usage": "{tr}iytdl [URL / Text] or [Reply to URL / Text]",
-    },
+_CLUTTER_RE = re.compile(
+    r"\s*[\(\[][^\)\]]*(official|lyric|lyrics|music video|official video|official audio|audio|video|hd|4k)[^\)\]]*[\)\]]",
+    re.IGNORECASE,
 )
-async def iytdl_inline(event):
-    "ytdl with inline buttons."
+
+
+def clean_song_title(title: str) -> str:
+    """Just the song name: drop YouTube clutter like '(Official Music Video)'
+    and the '｜' duplicate, keep 'Artist - Title'."""
+    title = (title or "").strip()
+    for sep in ("｜", "│", "|"):
+        if sep in title:
+            title = title.split(sep, 1)[0]
+    title = _CLUTTER_RE.sub("", title)
+    title = re.sub(r"\s+", " ", title).strip(" -–—")
+    return title or "audio"
+
+
+async def _download_song_audio(event, quality):
+    "تحميل صوت من يوتيوب مباشرة بالجودة المطلوبة."
     reply = await event.get_reply_message()
     reply_to_id = await reply_id(event)
     input_str = event.pattern_match.group(1)
@@ -64,27 +73,239 @@ async def iytdl_inline(event):
     elif reply and reply.text:
         input_url = (reply.text).strip()
     if not input_url:
-        return await edit_delete(event, "**- بالـرد ع رابـط او كتـابة نص مـع الامـر**")
-    zedevent = await edit_or_reply(event, f"**⌔╎جـارِ البحث في اليوتيوب عـن:** `'{input_url}'`")
-    flag = True
-    cout = 0
-    results = None
-    while flag:
-        try:
-            results = await event.client.inline_query(
-                Config.TG_BOT_USERNAME, f"ytdl {input_url}"
-            )
-            flag = False
-        except BotResponseTimeoutError:
-            await asyncio.sleep(2)
-        cout += 1
-        if cout > 5:
-            flag = False
-    if results:
-        await zedevent.delete()
-        await results[0].click(event.chat_id, reply_to=reply_to_id, hide_via=True)
+        return await edit_delete(event, "**- بالـرد ع رابـط او كتـابة اسم الاغنية مـع الامـر**")
+    # لو رابط يوتيوب استخدمه مباشرة، ولو اسم اغنية ابحث عنه وخد اول نتيجة
+    vid_id = get_yt_video_id(input_url)
+    if vid_id:
+        yt_url = BASE_YT_URL + vid_id
+        title = clean_song_title(input_url)
+        duration = ""
+        zedevent = await edit_or_reply(
+            event, f"**⌔╎جـارِ تحميـل الصـوت 🎧:** `{title}`"
+        )
     else:
-        await zedevent.edit("**⌔╎عـذراً .. لم اجد اي نتائـج**")
+        zedevent = await edit_or_reply(
+            event, f"**⌔╎جـارِ البحـث فـي اليوتيـوب عـن 🎵:** `'{input_url}'`"
+        )
+        results = await yt_search_entries(input_url, limit=1)
+        if not results:
+            return await zedevent.edit("**⌔╎عـذراً .. لم اجد اي نتائـج**")
+        yt_url = results[0]["link"]
+        title = clean_song_title(results[0].get("title") or input_url)
+        duration = results[0].get("duration") or ""
+        await zedevent.edit(f"**⌔╎جـارِ تحميـل الصـوت 🎧:** `{title}`")
+    startTime = time()
+    retcode = await _mp3Dl(url=yt_url, starttime=startTime, uid=quality)
+    if retcode != 0:
+        return await zedevent.edit(str(retcode))
+    _fpath = ""
+    thumb_pic = None
+    for _path in glob.glob(os.path.join(Config.TEMP_DIR, str(startTime), "*")):
+        if _path.lower().endswith((".jpg", ".png", ".webp")):
+            thumb_pic = _path
+        else:
+            _fpath = _path
+    if not _fpath:
+        return await edit_delete(zedevent, "**⌔╎اووبـس .. لم يتـم إيجـاد المطلـوب ؟!**")
+    # سمّي الملف بالاسم النضيف بس (من غير زحمة اليوتيوب) عشان يظهر كده في تيليجرام
+    safe_name = re.sub(r'[\\/:*?"<>|]', "", title).strip() or "audio"
+    clean_path = os.path.join(os.path.dirname(_fpath), safe_name + ".mp3")
+    if clean_path != _fpath:
+        try:
+            os.rename(_fpath, clean_path)
+            _fpath = clean_path
+        except OSError:
+            pass
+    await zedevent.edit(
+        f"**╮ ❐ جـارِ التحضيـر للـرفع انتظـر ...𓅫╰**:\n**🎧 {title}**"
+    )
+    if not thumb_pic:
+        vid = get_yt_video_id(yt_url)
+        if vid:
+            thumb_pic = str(await pool.run_in_thread(download)(await get_ytthumb(vid)))
+    attributes, mime_type = get_attributes(str(_fpath))
+    ul = io.open(Path(_fpath), "rb")
+    uploaded = await event.client.fast_upload_file(
+        file=ul,
+        progress_callback=lambda d, t: asyncio.get_running_loop().create_task(
+            progress(
+                d,
+                t,
+                zedevent,
+                startTime,
+                "trying to upload",
+                file_name=os.path.basename(Path(_fpath)),
+            )
+        ),
+    )
+    ul.close()
+    media = types.InputMediaUploadedDocument(
+        file=uploaded,
+        mime_type=mime_type,
+        attributes=attributes,
+        force_file=False,
+        thumb=await event.client.upload_file(thumb_pic) if thumb_pic else None,
+    )
+    # الكابشن: اسم الاغنية بس، من غير أي كتابة جنبه
+    await event.client.send_file(
+        event.chat_id,
+        file=media,
+        caption=title,
+        supports_streaming=True,
+        reply_to=reply_to_id,
+        parse_mode="html",
+    )
+    for _path in [_fpath, thumb_pic]:
+        try:
+            if _path:
+                os.remove(_path)
+        except OSError:
+            pass
+    await zedevent.delete()
+
+
+@zedub.zed_cmd(
+    pattern=r"يوت(?:\s|$)([\s\S]*)",
+    command=("يوت", plugin_category),
+    info={
+        "header": "تحميل مقطع صوتي من يوتيوب.",
+        "description": "لتحميل اغنية من يوتيوب كملف صوتي مباشرة.",
+        "usage": "{tr}يوت اسم الاغنية او {tr}يوت رابط يوتيوب",
+    },
+)
+async def iytdl_inline(event):
+    "تحميل صوت من يوتيوب مباشرة (أعلى جودة 320k)."
+    await _download_song_audio(event, "320")
+
+
+@zedub.zed_cmd(
+    pattern=r"بحث(?:\s|$)([\s\S]*)",
+    command=("بحث", plugin_category),
+    info={
+        "header": "تحميل اغنية من يوتيوب بجودة خفيفة.",
+        "description": "لتحميل اغنية من يوتيوب بجودة خفيفة وتحميل أسرع.",
+        "usage": "{tr}بحث اسم الاغنية",
+    },
+)
+async def search_song_light(event):
+    "تحميل صوت من يوتيوب بجودة خفيفة (أسرع)."
+    await _download_song_audio(event, "128")
+
+
+async def _download_video(event):
+    "تحميل فيديو من يوتيوب مباشرة (بالاسم او الرابط)."
+    reply = await event.get_reply_message()
+    reply_to_id = await reply_id(event)
+    input_str = event.pattern_match.group(1)
+    input_url = None
+    if input_str:
+        input_url = (input_str).strip()
+    elif reply and reply.text:
+        input_url = (reply.text).strip()
+    if not input_url:
+        return await edit_delete(event, "**- بالـرد ع رابـط او كتـابة اسم المقطع مـع الامـر**")
+    # لو رابط يوتيوب استخدمه مباشرة، ولو اسم مقطع ابحث عنه وخد اول نتيجة
+    vid_id = get_yt_video_id(input_url)
+    if vid_id:
+        yt_url = BASE_YT_URL + vid_id
+        title = clean_song_title(input_url)
+        zedevent = await edit_or_reply(
+            event, f"**⌔╎جـارِ تحميـل الفيديـو 🎬:** `{title}`"
+        )
+    else:
+        zedevent = await edit_or_reply(
+            event, f"**⌔╎جـارِ البحـث فـي اليوتيـوب عـن 🎬:** `'{input_url}'`"
+        )
+        results = await yt_search_entries(input_url, limit=1)
+        if not results:
+            return await zedevent.edit("**⌔╎عـذراً .. لم اجد اي نتائـج**")
+        yt_url = results[0]["link"]
+        title = clean_song_title(results[0].get("title") or input_url)
+        await zedevent.edit(f"**⌔╎جـارِ تحميـل الفيديـو 🎬:** `{title}`")
+    startTime = time()
+    fmt, _disp = get_choice_by_id("mp4", "v")
+    retcode = await _tubeDl(url=yt_url, starttime=startTime, uid=fmt)
+    if retcode != 0:
+        return await zedevent.edit(str(retcode))
+    _fpath = ""
+    thumb_pic = None
+    for _path in glob.glob(os.path.join(Config.TEMP_DIR, str(startTime), "*")):
+        if _path.lower().endswith((".jpg", ".png", ".webp")):
+            thumb_pic = _path
+        else:
+            _fpath = _path
+    if not _fpath:
+        return await edit_delete(zedevent, "**⌔╎اووبـس .. لم يتـم إيجـاد المطلـوب ؟!**")
+    # سمّي الملف بالاسم النضيف بس (من غير زحمة اليوتيوب) عشان يظهر كده في تيليجرام
+    safe_name = re.sub(r'[\\/:*?"<>|]', "", title).strip() or "video"
+    ext = os.path.splitext(_fpath)[1] or ".mp4"
+    clean_path = os.path.join(os.path.dirname(_fpath), safe_name + ext)
+    if clean_path != _fpath:
+        try:
+            os.rename(_fpath, clean_path)
+            _fpath = clean_path
+        except OSError:
+            pass
+    await zedevent.edit(
+        f"**╮ ❐ جـارِ التحضيـر للـرفع انتظـر ...𓅫╰**:\n**🎬 {title}**"
+    )
+    if not thumb_pic:
+        vid = get_yt_video_id(yt_url)
+        if vid:
+            thumb_pic = str(await pool.run_in_thread(download)(await get_ytthumb(vid)))
+    attributes, mime_type = get_attributes(str(_fpath))
+    ul = io.open(Path(_fpath), "rb")
+    uploaded = await event.client.fast_upload_file(
+        file=ul,
+        progress_callback=lambda d, t: asyncio.get_running_loop().create_task(
+            progress(
+                d,
+                t,
+                zedevent,
+                startTime,
+                "trying to upload",
+                file_name=os.path.basename(Path(_fpath)),
+            )
+        ),
+    )
+    ul.close()
+    media = types.InputMediaUploadedDocument(
+        file=uploaded,
+        mime_type=mime_type,
+        attributes=attributes,
+        force_file=False,
+        thumb=await event.client.upload_file(thumb_pic) if thumb_pic else None,
+    )
+    # الكابشن: اسم المقطع بس، من غير أي كتابة جنبه
+    await event.client.send_file(
+        event.chat_id,
+        file=media,
+        caption=title,
+        supports_streaming=True,
+        reply_to=reply_to_id,
+        parse_mode="html",
+    )
+    for _path in [_fpath, thumb_pic]:
+        try:
+            if _path:
+                os.remove(_path)
+        except OSError:
+            pass
+    await zedevent.delete()
+
+
+@zedub.zed_cmd(
+    pattern=r"فيديو(?:\s|$)([\s\S]*)",
+    command=("فيديو", plugin_category),
+    info={
+        "header": "تحميل مقطع فيديو من يوتيوب.",
+        "description": "لتحميل مقطع فيديو من يوتيوب مباشرة.",
+        "usage": "{tr}فيديو اسم المقطع او {tr}فيديو رابط يوتيوب",
+    },
+)
+async def download_video_cmd(event):
+    "تحميل فيديو من يوتيوب مباشرة."
+    await _download_video(event)
 
 
 @zedub.tgbot.on(
