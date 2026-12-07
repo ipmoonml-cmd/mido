@@ -43,6 +43,9 @@ numpy==2.5.3
 # moviepy lives in requirements-nodeps.txt (install with --no-deps) — see the
 # header note: its pillow<12 metadata cap conflicts with Pillow 13, which
 # Python 3.15 needs. Runtime-verified compatible with Pillow 13.
+# moviepy's ffmpeg backend (moviepy needs imageio-ffmpeg>=0.2.0); pinned to
+# the version verified with moviepy 2.2.1 / Pillow 13.
+imageio-ffmpeg==0.8.2
 gtts==2.5.4
 shazamapi==0.0.2
 wand==0.7.2

@@ -11,7 +11,7 @@ name = "mido"
 version = "3.3.2"
 description = "Mido · Telegram userbot (Telethon based)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Mido" }]
 

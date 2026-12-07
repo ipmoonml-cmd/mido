@@ -72,7 +72,7 @@ video_opts = {
 }
 
 @zedub.zed_cmd(
-    pattern=r"ابحث(?:\ع|$)([\s\S]*)",
+    pattern=r"ابحث(?:\s|$)([\s\S]*)",
     command=("ابحث", plugin_category),
     info={
         "header": "To reverse search song.",

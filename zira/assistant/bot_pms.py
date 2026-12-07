@@ -51,6 +51,18 @@ def _owner_display_name():
 
 
 class FloodConfig:
+    """Anti-flood state for the assistant bot.
+
+    NOTE: all state here is intentionally in-memory only and resets on
+    every restart — nothing is persisted to the DB or a gvar. In
+    particular ``BANNED_USERS`` (users temporarily ignored after
+    flooding) is an in-memory ``set``: a restart clears it and any
+    previously flood-banned user can message the bot again. ``USERS``
+    (recent message timestamps) and ``ALERT`` (flood-alert counters)
+    are likewise ephemeral. This is by design; the flood logic itself
+    must not depend on any of this state surviving a restart.
+    """
+
     BANNED_USERS = set()
     USERS = defaultdict(list)
     MESSAGES = 3
@@ -387,6 +399,7 @@ async def bot_start(event):
 
 async def send_flood_alert(user_) -> None:
     # sourcery no-metrics
+    fa_msg = None
     buttons = [
         (
             Button.inline("🚫  حظـر", data=f"bot_pm_ban_{user_.id}"),
@@ -441,7 +454,7 @@ async def send_flood_alert(user_) -> None:
                 )
                 FloodConfig.USERS[user_.id].clear()
                 FloodConfig.ALERT[user_.id].clear()
-                FloodConfig.BANNED_USERS.remove(user_.id)
+                FloodConfig.BANNED_USERS.discard(user_.id)
             return
         fa_id = FloodConfig.ALERT[user_.id].get("fa_id")
         if not fa_id:
@@ -462,14 +475,15 @@ async def send_flood_alert(user_) -> None:
             )
         try:
             chat = await zedub.tgbot.get_entity(BOTLOG_CHATID)
-            await zedub.tgbot.send_message(
-                Config.OWNER_ID,
-                f"⚠️  **[تحذيـر مكافـح التكـرار](https://t.me/c/{chat.id}/{fa_msg.id})**",
-            )
+            if fa_msg is not None:
+                warn_text = f"⚠️  **[تحذيـر مكافـح التكـرار](https://t.me/c/{chat.id}/{fa_msg.id})**"
+            else:
+                warn_text = "⚠️  **تحذير مكافح التكرار**"
+            await zedub.tgbot.send_message(Config.OWNER_ID, warn_text)
         except UserIsBlockedError:
             if BOTLOG:
                 await zedub.tgbot.send_message(BOTLOG_CHATID, "**- قم بالغـاء حظـر بوتك المسـاعـد ؟!**")
-    if FloodConfig.ALERT[user_.id].get("fa_id") is None and fa_msg:
+    if FloodConfig.ALERT[user_.id].get("fa_id") is None and fa_msg is not None:
         FloodConfig.ALERT[user_.id]["fa_id"] = fa_msg.id
 
 
@@ -526,7 +540,6 @@ async def settings_toggle(c_q: CallbackQuery):
 
 
 @zedub.bot_cmd(incoming=True, func=lambda e: e.is_private)
-@zedub.bot_cmd(edited=True, func=lambda e: e.is_private)
 async def antif_on_msg(event):
     if gvarstatus("bot_antif") is None:
         return
@@ -541,4 +554,4 @@ async def antif_on_msg(event):
         FloodConfig.BANNED_USERS.add(user_id)
         raise StopPropagation
     if user_id in FloodConfig.BANNED_USERS:
-        FloodConfig.BANNED_USERS.remove(user_id)
+        FloodConfig.BANNED_USERS.discard(user_id)

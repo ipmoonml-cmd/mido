@@ -106,3 +106,19 @@ def test_translation_module_is_importable_and_sync():
     html = '<div class="result"><a class="result__a" href="https://example.test">t</a></div>'
     soup = BeautifulSoup(html, "lxml")  # bs4 + modern lxml (>=6)
     assert soup.select_one(".result__a")["href"] == "https://example.test"
+
+
+def test_moviepy_imports_with_installed_pillow():
+    """N-03: moviepy 2.2.1 caps pillow<12 in its metadata but must import
+    and work with the installed Pillow 13 (it installs --no-deps, so the
+    metadata check is skipped and only this runtime check guards it)."""
+    pytest.importorskip("moviepy")
+    import moviepy
+
+    assert moviepy.__version__.startswith("2.")
+    # Building a clip exercises the imageio-ffmpeg backend import path
+    # without touching the network or the disk.
+    from moviepy import ColorClip
+
+    clip = ColorClip(size=(8, 8), color=(255, 0, 0), duration=0.1)
+    assert clip.size == (8, 8)

@@ -1,4 +1,4 @@
-FROM python:3.15-slim
+FROM python:3.15.2-slim
 
 # System packages the bot needs: ffmpeg (voice/video), ImageMagick (wand),
 # git (repo helpers). No Node, no third-party base image.

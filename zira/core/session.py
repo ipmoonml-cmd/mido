@@ -142,7 +142,11 @@ try:
         connection_retries=None,
         proxy=_proxy,
     ).start(bot_token=Config.TG_BOT_TOKEN)
-except AccessTokenExpiredError:
-    LOGS.error("توكن البوت غير صالح قم باستبداله بتوكن جديد من بوت فاذر")
-except AccessTokenInvalidError:
-    LOGS.error("توكن البوت غير صحيح قم باستبداله بتوكن جديد من بوت فاذر")
+except AccessTokenExpiredError as e:
+    LOGS.error("توكن البوت غير صالح قم باستبداله بتوكن جديد من بوت فاذر: %s", e)
+    zedub.tgbot = None
+    sys.exit(1)
+except AccessTokenInvalidError as e:
+    LOGS.error("توكن البوت غير صحيح قم باستبداله بتوكن جديد من بوت فاذر: %s", e)
+    zedub.tgbot = None
+    sys.exit(1)

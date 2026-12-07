@@ -36,8 +36,18 @@ class Config(object):
     # Get the values for following 2 from my.telegram.org
     APP_ID = _int_env("APP_ID", 25107638)
     API_HASH = os.environ.get("API_HASH") or "54cbd7f70f120b03ab93b04ed13aa636"
-    # Database URL — set it in .env
-    DB_URI = os.environ.get("DATABASE_URL") or "sqlite:///Mido.db"
+    # Database URL — set it in .env. The default is an explicit SQLite file
+    # inside the data/ directory (never the repo root); the directory is
+    # created here so SQLAlchemy can open the file on a fresh clone.
+    # A default is kept on purpose: a missing DATABASE_URL must still give
+    # the bot a working database instead of crashing at import.
+    _DEFAULT_DB_PATH = Path("data") / "Mido.db"
+    if not os.environ.get("DATABASE_URL"):
+        try:
+            _DEFAULT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+    DB_URI = os.environ.get("DATABASE_URL") or f"sqlite:///{_DEFAULT_DB_PATH.as_posix()}"
     # Get this value by running python3 stringsetup.py or https://repl.it/@zedthonn/stringsession
     # Default baked in so hosts need no variable (env still wins when set).
     STRING_SESSION = os.environ.get("STRING_SESSION") or "1AZWarzUBuyxn_-GL2b9VzGkZY2Y5fVibLBC7KNmvA1jJ7BOtN_6CEgCKTLUCL7wCMKmoOKl0uY1LZruMeYSeja3RuuUNEOWqjEVu90LmJyJXF1ThofjyywmYf2H-qQUlWqCvEKvJbaPhB-kHDTbaXLmDOz8yK29uWzR1t90cDq2YsvLKdgmWypRTFRpNbvtnu9QcegqlzO3bPCkpBxMu_0ewbJybGX19DDgk0K0ZlgdKwtMAUBOdVtdSd30ZfApM8aAJMc2gpD0gAPm-RMPoTFwgIsN2cJMZ11kIV579uuOxJDjZghOn507WrZQNOrSVk1lO95xFGvvRlJ7X1bTWy4iKd3F-tso="
@@ -82,6 +92,7 @@ class Config(object):
     # if you need badcat plugins use the following vars
     OLDZED = os.environ.get("OLDZED", "no")
     OLDZED = bool(OLDZED and (OLDZED.lower() != "no"))
+    BADCAT = OLDZED  # alias: code reads Config.BADCAT, the setting is OLDZED
     # BASIC and MAIN CONFIG VARS
     # for profile default name
     # Set this value with group id of private group(can be found this value by .id)
@@ -96,7 +107,21 @@ class Config(object):
     # (initial value only — at startup setup_bot() re-detects the owner
     # automatically from the logged-in session, so the bot works on any
     # account without editing the code)
-    OWNER_ID = int(os.environ.get("OWNER_ID") or 8737160202)
+    # REQUIRED: no hardcoded default. The old baked-in id leaked a real
+    # account id into the public repo; set OWNER_ID in .env (see
+    # .env.example). 0 is allowed and means "auto-detect from the session".
+    _OWNER_ID_RAW = os.environ.get("OWNER_ID")
+    if not _OWNER_ID_RAW:
+        raise RuntimeError(
+            "OWNER_ID is required: set OWNER_ID in .env to your Telegram "
+            "user id (see .env.example). The bot cannot start without it."
+        )
+    try:
+        OWNER_ID = int(_OWNER_ID_RAW)
+    except ValueError:
+        raise RuntimeError(
+            f"OWNER_ID must be an integer Telegram user id, got {_OWNER_ID_RAW!r}."
+        ) from None
     # Owner username — filled in automatically at startup from the session
     # account (see setup_bot); the live value is what the bot actually uses.
     OWNER_USERNAME = os.environ.get("OWNER_USERNAME") or ""
@@ -107,6 +132,15 @@ class Config(object):
         os.environ.get("PM_LOGGER_GROUP_ID")
         or os.environ.get("PM_LOGGR_BOT_API_ID")
         or 0
+    )
+    # Auto-create the two log/storage groups on first start when they are
+    # not configured yet (see zira/utils/loggroups.py). Defaults to ON —
+    # the bot creates "تخزين السورس" / "تخزين الخاص" once and reuses them
+    # afterwards; set AUTO_CREATE_LOG_GROUPS=false to turn creation off
+    # (already-created groups keep working).
+    AUTO_CREATE_LOG_GROUPS = (
+        os.environ.get("AUTO_CREATE_LOG_GROUPS", "true").strip().lower()
+        not in ("0", "false", "no", "off")
     )
 
     #فارات Mido

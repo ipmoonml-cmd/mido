@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import urllib.request
 from ..utils.http import aget
 from collections import defaultdict
@@ -22,6 +23,12 @@ YOUTUBE_REGEX = re.compile(
     r"(?:youtube\.com|youtu\.be)/(?:[\w-]+\?v=|embed/|v/|shorts/)?([\w-]{11})"
 )
 PATH = "./zira/cache/ytsearch.json"
+
+# yt-dlp guards: never pull a playlist, never hang forever, never keep a
+# file Telegram can't upload anyway (bot upload limit is 2 GB).
+MAX_YT_FILESIZE = 2 * 1024 * 1024 * 1024  # 2 GB
+YT_SOCKET_TIMEOUT = 30
+YT_RETRIES = 3
 
 song_dl = "yt-dlp --force-ipv4 --write-thumbnail --add-metadata --embed-thumbnail -o './temp/%(title)s.%(ext)s' --extract-audio --audio-format mp3 --audio-quality {QUALITY} {video_link}"
 
@@ -388,12 +395,29 @@ def download_button(vid: str, body: bool = False):  # sourcery no-metrics
     return buttons
 
 
+def _download_error_message(exc):
+    """User-facing message for a failed download (callers show str(retcode)).
+
+    A size-limit failure gets a clear Arabic message instead of yt-dlp's
+    English "File is larger than max-filesize" text.
+    """
+    text = str(exc or "")
+    if "max-filesize" in text or "larger than" in text:
+        return "**⌔╎الملف أكبر من الحد المسموح (2GB) — جرّب جودة أخف**"
+    return text or "**⌔╎تعذّر تحميل المقطع — حاول مجدداً**"
+
+
 @pool.run_in_thread
 def _tubeDl(url: str, starttime, uid: str):
     ydl_opts = {
         "addmetadata": True,
         "geo_bypass": True,
         "nocheckcertificate": True,
+        "noplaylist": True,
+        "socket_timeout": YT_SOCKET_TIMEOUT,
+        "retries": YT_RETRIES,
+        "fragment_retries": YT_RETRIES,
+        "max_filesize": MAX_YT_FILESIZE,
         "outtmpl": os.path.join(
             Config.TEMP_DIR, str(starttime), "%(title)s-%(format)s.%(ext)s"
         ),
@@ -408,15 +432,24 @@ def _tubeDl(url: str, starttime, uid: str):
         ],
         "quiet": True,
     }
+    tmpdir = os.path.join(Config.TEMP_DIR, str(starttime))
+    # The caller needs the downloaded files on success, so the temp dir is
+    # only removed when the download fails (finally + success flag).
+    downloaded = False
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             x = ydl.download([url])
+        downloaded = True
     except DownloadError as e:
         LOGS.error(e)
+        return _download_error_message(e)
     except GeoRestrictedError:
         LOGS.error("هذا الفيديو غير متاح  في بلدك")
-    else:
-        return x
+        return "**⌔╎هذا الفيديو غير متاح في بلدك**"
+    finally:
+        if not downloaded:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+    return x
 
 
 @pool.run_in_thread
@@ -429,6 +462,11 @@ def _mp3Dl(url: str, starttime, uid: str):
         "format": "bestaudio/best",
         "geo_bypass": True,
         "nocheckcertificate": True,
+        "noplaylist": True,
+        "socket_timeout": YT_SOCKET_TIMEOUT,
+        "retries": YT_RETRIES,
+        "fragment_retries": YT_RETRIES,
+        "max_filesize": MAX_YT_FILESIZE,
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -440,11 +478,18 @@ def _mp3Dl(url: str, starttime, uid: str):
         ],
         "quiet": True,
     }
+    tmpdir = os.path.join(Config.TEMP_DIR, str(starttime))
+    # The caller needs the downloaded files on success, so the temp dir is
+    # only removed when the download fails (finally + success flag).
+    downloaded = False
     try:
         with yt_dlp.YoutubeDL(_opts) as ytdl:
             dloader = ytdl.download([url])
+        downloaded = True
     except Exception as y_e:
         LOGS.exception(y_e)
-        return y_e
-    else:
-        return dloader
+        return _download_error_message(y_e)
+    finally:
+        if not downloaded:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+    return dloader

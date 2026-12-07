@@ -132,7 +132,7 @@ def errors_handler(func):
         try:
             await func(errors)
         except Exception:
-            if Config.PRIVATE_GROUP_BOT_API_ID != 0:
+            if Config.PRIVATE_GROUP_BOT_API_ID == 0:
                 return
             date = (datetime.datetime.now()).strftime("%m/%d/%Y, %H:%M:%S")
             ftext = f"\nيتم تحميل هذا الملف فقط هنا ،\

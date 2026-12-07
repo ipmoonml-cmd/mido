@@ -190,6 +190,7 @@ async def send_message(
     msg = message
     safecheck = await safe_check_text(msg)
     if safecheck:
+        response = None
         if Config.BOTLOG:
             response = await client.sendmessage(
                 entity=Config.BOTLOG_CHATID,
@@ -213,6 +214,11 @@ async def send_message(
                 supports_streaming=supports_streaming,
                 schedule=schedule,
                 comment_to=comment_to,
+            )
+        if response is None:
+            return await client.sendmessage(
+                entity=chatid,
+                message="**- لا يمكن إرسال هذه الرسالة هنا لاحتوائها بيانات حساسة، وفار التخزين غير مفعّل.**",
             )
         msglink = await client.get_msg_link(response)
         msg = f"**- عذراً لا يمكنني ارسال هذه الرسالة في المجموعات العامة لانها تحتوي بيانات حساسه اقرئها في** [مجموعة التخزين]({msglink})."
@@ -341,6 +347,7 @@ async def send_file(
         filemsg = ""
     safe_file_check = await safe_check_text(filemsg)
     if safecheck or safe_file_check:
+        response = None
         if Config.BOTLOG:
             response = await client.sendfile(
                 entity=Config.BOTLOG_CHATID,
@@ -366,6 +373,11 @@ async def send_file(
                 comment_to=comment_to,
                 ttl=ttl,
                 **kwargs,
+            )
+        if response is None:
+            return await client.sendmessage(
+                entity=chatid,
+                message="**- لا يمكن إرسال هذه الرسالة هنا لاحتوائها بيانات حساسة، وفار التخزين غير مفعّل.**",
             )
         msglink = await client.get_msg_link(response)
         msg = f"**- عذراً لا يمكنني ارسال هذه الرسالة في المجموعات العامة لانها تحتوي بيانات حساسه اقرئها في** [مجموعة التخزين]({msglink})."
@@ -451,6 +463,7 @@ async def edit_message(
     main_msg = text
     safecheck = await safe_check_text(main_msg)
     if safecheck:
+        response = None
         if Config.BOTLOG:
             response = await client.sendmessage(
                 entity=Config.BOTLOG_CHATID,
@@ -465,6 +478,12 @@ async def edit_message(
                 buttons=buttons,
                 supports_streaming=supports_streaming,
                 schedule=schedule,
+            )
+        if response is None:
+            return await client.editmessage(
+                entity=chatid,
+                message=message,
+                text="**- لا يمكن إرسال هذه الرسالة هنا لاحتوائها بيانات حساسة، وفار التخزين غير مفعّل.**",
             )
         msglink = await client.get_msg_link(response)
         msg = f"**- عذراً لا يمكنني ارسال هذه الرسالة في المجموعات العامة لانها تحتوي بيانات حساسه اقرئها في** [مجموعة التخزين]({msglink})."

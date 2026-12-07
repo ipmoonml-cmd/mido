@@ -189,6 +189,14 @@ async def ensure_log_groups_startup(client):
     """
     if all(log_group_configured(var) for var, _n, _d in LOG_GROUP_SPECS):
         return {}
+    if not getattr(Config, "AUTO_CREATE_LOG_GROUPS", True):
+        # Creation is off: still refresh Config from any previously saved
+        # group ids so existing groups keep working, but create nothing.
+        LOGS.info(
+            "إنشاء مجموعات السجل التلقائي معطّل (AUTO_CREATE_LOG_GROUPS=false)"
+        )
+        apply_log_group_config()
+        return {}
     created = await ensure_log_groups(client)
     apply_log_group_config()
     if created and railway_configured():

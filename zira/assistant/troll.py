@@ -15,15 +15,14 @@ async def on_plug_in_callback_query_handler(event):
         try:
             message = jsondata[f"{timestamp}"]
             userid = message["userid"]
-            ids = userid
+            ids = {int(userid), int(zedub.uid)}
             if event.query.user_id in ids:
+                reply_pop_up_alert = message["text"]
+            else:
                 reply_pop_up_alert = (
                     "مطـي الرسـاله مـو الك 🧑🏻‍🦯🦓"
                 )
-            else:
-                encrypted_tcxt = message["text"]
-                reply_pop_up_alert = encrypted_tcxt
-        except KeyError:
+        except (KeyError, ValueError, TypeError):
             reply_pop_up_alert = "- عـذراً .. هذه الرسـالة لم تعد موجـوده في سيـرفرات Mido"
     else:
         reply_pop_up_alert = "- عـذراً .. هذه الرسـالة لم تعد موجـوده في سيـرفرات Mido"

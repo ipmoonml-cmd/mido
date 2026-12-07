@@ -8,6 +8,7 @@ import glob
 import io
 import os
 import re
+import shutil
 from pathlib import Path
 from time import time
 
@@ -25,6 +26,7 @@ from ..core.logger import logging
 from ..core.managers import edit_delete, edit_or_reply
 from ..helpers import post_to_telegraph, progress, reply_id
 from ..helpers.functions.utube import (
+    MAX_YT_FILESIZE,
     _mp3Dl,
     _tubeDl,
     download_button,
@@ -62,6 +64,17 @@ def clean_song_title(title: str) -> str:
     return title or "audio"
 
 
+def _is_playlist_url(url: str) -> bool:
+    """True for YouTube playlist links — only single videos are supported."""
+    url = (url or "").lower()
+    return ("youtube.com" in url or "youtu.be" in url) and "list=" in url
+
+
+def _cleanup_temp_dir(starttime) -> None:
+    """Remove the yt-dlp working dir for one download (partial files too)."""
+    shutil.rmtree(os.path.join(Config.TEMP_DIR, str(starttime)), ignore_errors=True)
+
+
 async def _download_song_audio(event, quality):
     "تحميل صوت من يوتيوب مباشرة بالجودة المطلوبة."
     reply = await event.get_reply_message()
@@ -74,6 +87,10 @@ async def _download_song_audio(event, quality):
         input_url = (reply.text).strip()
     if not input_url:
         return await edit_delete(event, "**- بالـرد ع رابـط او كتـابة اسم الاغنية مـع الامـر**")
+    if _is_playlist_url(input_url):
+        return await edit_delete(
+            event, "**- قوائم التشغيل غير مدعومة — أرسل رابط فيديو واحد أو اسم أغنية**"
+        )
     # لو رابط يوتيوب استخدمه مباشرة، ولو اسم اغنية ابحث عنه وخد اول نتيجة
     vid_id = get_yt_video_id(input_url)
     if vid_id:
@@ -97,6 +114,7 @@ async def _download_song_audio(event, quality):
     startTime = time()
     retcode = await _mp3Dl(url=yt_url, starttime=startTime, uid=quality)
     if retcode != 0:
+        _cleanup_temp_dir(startTime)
         return await zedevent.edit(str(retcode))
     _fpath = ""
     thumb_pic = None
@@ -106,7 +124,13 @@ async def _download_song_audio(event, quality):
         else:
             _fpath = _path
     if not _fpath:
+        _cleanup_temp_dir(startTime)
         return await edit_delete(zedevent, "**⌔╎اووبـس .. لم يتـم إيجـاد المطلـوب ؟!**")
+    if os.path.getsize(_fpath) > MAX_YT_FILESIZE:
+        _cleanup_temp_dir(startTime)
+        return await edit_delete(
+            zedevent, "**⌔╎الملف أكبر من الحد المسموح (2GB) — جرّب جودة أخف**"
+        )
     # سمّي الملف بالاسم النضيف بس (من غير زحمة اليوتيوب) عشان يظهر كده في تيليجرام
     safe_name = re.sub(r'[\\/:*?"<>|]', "", title).strip() or "audio"
     clean_path = os.path.join(os.path.dirname(_fpath), safe_name + ".mp3")
@@ -161,6 +185,7 @@ async def _download_song_audio(event, quality):
                 os.remove(_path)
         except OSError:
             pass
+    _cleanup_temp_dir(startTime)
     await zedevent.delete()
 
 
@@ -204,6 +229,10 @@ async def _download_video(event):
         input_url = (reply.text).strip()
     if not input_url:
         return await edit_delete(event, "**- بالـرد ع رابـط او كتـابة اسم المقطع مـع الامـر**")
+    if _is_playlist_url(input_url):
+        return await edit_delete(
+            event, "**- قوائم التشغيل غير مدعومة — أرسل رابط فيديو واحد أو اسم مقطع**"
+        )
     # لو رابط يوتيوب استخدمه مباشرة، ولو اسم مقطع ابحث عنه وخد اول نتيجة
     vid_id = get_yt_video_id(input_url)
     if vid_id:
@@ -226,6 +255,7 @@ async def _download_video(event):
     fmt, _disp = get_choice_by_id("mp4", "v")
     retcode = await _tubeDl(url=yt_url, starttime=startTime, uid=fmt)
     if retcode != 0:
+        _cleanup_temp_dir(startTime)
         return await zedevent.edit(str(retcode))
     _fpath = ""
     thumb_pic = None
@@ -235,7 +265,13 @@ async def _download_video(event):
         else:
             _fpath = _path
     if not _fpath:
+        _cleanup_temp_dir(startTime)
         return await edit_delete(zedevent, "**⌔╎اووبـس .. لم يتـم إيجـاد المطلـوب ؟!**")
+    if os.path.getsize(_fpath) > MAX_YT_FILESIZE:
+        _cleanup_temp_dir(startTime)
+        return await edit_delete(
+            zedevent, "**⌔╎الملف أكبر من الحد المسموح (2GB) — جرّب جودة أخف**"
+        )
     # سمّي الملف بالاسم النضيف بس (من غير زحمة اليوتيوب) عشان يظهر كده في تيليجرام
     safe_name = re.sub(r'[\\/:*?"<>|]', "", title).strip() or "video"
     ext = os.path.splitext(_fpath)[1] or ".mp4"
@@ -291,6 +327,7 @@ async def _download_video(event):
                 os.remove(_path)
         except OSError:
             pass
+    _cleanup_temp_dir(startTime)
     await zedevent.delete()
 
 
@@ -355,6 +392,7 @@ async def ytdl_download_callback(c_q: CallbackQuery):  # sourcery no-metrics
     else:
         retcode = await _mp3Dl(url=yt_url, starttime=startTime, uid=choice_str)
     if retcode != 0:
+        _cleanup_temp_dir(startTime)
         return await upload_msg.edit(str(retcode))
     _fpath = ""
     thumb_pic = None
@@ -364,6 +402,7 @@ async def ytdl_download_callback(c_q: CallbackQuery):  # sourcery no-metrics
         else:
             _fpath = _path
     if not _fpath:
+        _cleanup_temp_dir(startTime)
         await edit_delete(upload_msg, "**⌔╎اووبـس .. لم يتـم إيجـاد المطلـوب ؟!**")
         return
     if not thumb_pic:
@@ -403,6 +442,13 @@ async def ytdl_download_callback(c_q: CallbackQuery):  # sourcery no-metrics
         file=uploaded_media.media,
         parse_mode="html",
     )
+    for _path in [_fpath, thumb_pic]:
+        try:
+            if _path:
+                os.remove(_path)
+        except OSError:
+            pass
+    _cleanup_temp_dir(startTime)
 
 
 @zedub.tgbot.on(

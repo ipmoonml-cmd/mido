@@ -38,7 +38,31 @@ from .managers import edit_delete
 from .pluginManager import get_message_link, restart_script
 
 LOGS = logging.getLogger(__name__)
-ZDEV = (8737160202, 8767167097, 9071298105)
+
+
+def get_report_recipients():
+    """Telegram IDs that receive error reports, derived from Config.
+
+    Owner + sudo users. The reports themselves go to the configured log
+    group (``Config.BOTLOG_CHATID`` / ``Config.PRIVATE_GROUP_BOT_API_ID``);
+    no user ID is hardcoded here, so the recipients follow the deployment's
+    own config instead of baked-in IDs.
+    """
+    recipients = []
+    if Config.OWNER_ID:
+        recipients.append(Config.OWNER_ID)
+    for user_id in Config.SUDO_USERS or ():
+        if user_id and user_id not in recipients:
+            recipients.append(user_id)
+    return tuple(recipients)
+
+
+def __getattr__(name):
+    # PEP 562: keep the old ``ZDEV`` name importable, but resolve it
+    # dynamically from Config instead of a hardcoded tuple.
+    if name == "ZDEV":
+        return get_report_recipients()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 class REGEX:
     def __init__(self):
@@ -155,8 +179,6 @@ class ZedUserBotClient(TelegramClient):
                 except Exception as e:
                     LOGS.exception(e)
                     if not disable_errors:
-                        if check.sender_id not in ZDEV:
-                            return
                         if Config.PRIVATE_GROUP_BOT_API_ID == 0:
                             return
                         date = (datetime.datetime.now()).strftime("%m/%d/%Y, %H:%M:%S")
@@ -239,15 +261,15 @@ class ZedUserBotClient(TelegramClient):
                             ),
                         )
             else:
-                if file_test in LOADED_CMDS and func in LOADED_CMDS[file_test]:
+                if file_test in LOADED_CMDS and wrapper in LOADED_CMDS[file_test]:
                     return None
                 try:
-                    LOADED_CMDS[file_test].append(func)
+                    LOADED_CMDS[file_test].append(wrapper)
                 except Exception:
-                    LOADED_CMDS.update({file_test: [func]})
+                    LOADED_CMDS.update({file_test: [wrapper]})
                 if edited:
-                    zedub.add_event_handler(func, events.MessageEdited(**kwargs))
-                zedub.add_event_handler(func, events.NewMessage(**kwargs))
+                    zedub.add_event_handler(wrapper, events.MessageEdited(**kwargs))
+                zedub.add_event_handler(wrapper, events.NewMessage(**kwargs))
             return wrapper
 
         return decorator
@@ -278,8 +300,6 @@ class ZedUserBotClient(TelegramClient):
                     # Check if we have to disable error logging.
                     LOGS.exception(e)  # Log the error in console
                     if not disable_errors:
-                        if check.sender_id not in ZDEV:
-                            return
                         if Config.PRIVATE_GROUP_BOT_API_ID == 0:
                             return
                         date = (datetime.datetime.now()).strftime("%m/%d/%Y, %H:%M:%S")
@@ -322,18 +342,16 @@ class ZedUserBotClient(TelegramClient):
             from .session import zedub
 
             if edited is True:
-                zedub.tgbot.add_event_handler(func, events.MessageEdited(**kwargs))
+                zedub.tgbot.add_event_handler(wrapper, events.MessageEdited(**kwargs))
             else:
-                zedub.tgbot.add_event_handler(func, events.NewMessage(**kwargs))
+                zedub.tgbot.add_event_handler(wrapper, events.NewMessage(**kwargs))
 
             return wrapper
 
         return decorator
 
     async def get_traceback(self, exc: Exception) -> str:
-        return "".join(
-            traceback.format_exception(etype=type(exc), value=exc, tb=exc.__traceback__)
-        )
+        return "".join(traceback.format_exception(exc))
 
     def _kill_running_processes(self) -> None:
         """Kill all the running asyncio subprocessess"""

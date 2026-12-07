@@ -29,6 +29,7 @@ from ..core.logger import logging
 LOGS = logging.getLogger(__name__)
 
 _TASKS: Dict[str, Tuple[int, int]] = {}
+_MAX_TASKS = 200  # safety bound: stale entries are evicted oldest-first
 
 
 async def md5(fname: str) -> str:
@@ -119,9 +120,10 @@ async def progress(
     is_cancelled=False,
     delay=5,
 ):  # sourcery no-metrics
-    if is_cancelled is True:
-        raise CancelProcess
     task_id = f"{gdrive.chat_id}.{gdrive.id}"
+    if is_cancelled is True:
+        _TASKS.pop(task_id, None)
+        raise CancelProcess
     if current == total:
         if task_id not in _TASKS:
             return
@@ -133,52 +135,68 @@ async def progress(
         except Exception as e:
             LOGS.error(str(e))
         return
-    now = time.time()
-    if task_id not in _TASKS:
-        _TASKS[task_id] = (now, now)
-    start, last = _TASKS[task_id]
-    elapsed_time = now - start
-    oldtmp = ""
-    if (now - last) >= delay:
-        _TASKS[task_id] = (start, now)
-        percentage = current * 100 / total
-        speed = current / elapsed_time
-        eta = round((total - current) / speed)
-        elapsed_time = round(elapsed_time)
-        if "upload" in prog_type.lower():
-            status = "يتم الرفع"
-        elif "download" in prog_type.lower():
-            status = "يتم التحميل"
-        else:
-            status = "غير معروف"
-        progress_str = "`{0}` | `[{1}{2}] {3}%`".format(
-            status,
-            "".join(
-                Config.FINISHED_PROGRESS_STR for _ in range(math.floor(percentage / 5))
-            ),
-            "".join(
-                Config.UNFINISHED_PROGRESS_STR
-                for _ in range(20 - math.floor(percentage / 5))
-            ),
-            round(percentage, 2),
-        )
-
-        tmp = (
-            f"{progress_str}\n"
-            f"`{humanbytes(current)} of {humanbytes(total)}"
-            f" @ {humanbytes(speed)}`\n"
-            f"**ETA :**` {time_formatter(eta)}`\n"
-            f"**Duration :** `{time_formatter(elapsed_time)}`"
-        )
-        if tmp != oldtmp:
-            if file_name:
-                await gdrive.edit(
-                    f"**{prog_type}**\n\n"
-                    f"**اسم الملف: **`{file_name}`**\nالحالة**\n{tmp}"
-                )
+    # Any unexpected failure below (e.g. division by zero when two
+    # updates land in the same instant) must not leak the task entry:
+    # drop it and let the caller see the error.
+    try:
+        now = time.time()
+        if task_id not in _TASKS:
+            if len(_TASKS) >= _MAX_TASKS:
+                _TASKS.pop(next(iter(_TASKS)))
+            _TASKS[task_id] = (now, now)
+        start, last = _TASKS[task_id]
+        elapsed_time = now - start
+        oldtmp = ""
+        if (now - last) >= delay:
+            _TASKS[task_id] = (start, now)
+            percentage = current * 100 / total
+            speed = current / elapsed_time
+            eta = round((total - current) / speed)
+            elapsed_time = round(elapsed_time)
+            if "upload" in prog_type.lower():
+                status = "يتم الرفع"
+            elif "download" in prog_type.lower():
+                status = "يتم التحميل"
             else:
-                await gdrive.edit(f"**{prog_type}**\n\n" f"**الحالة**\n{tmp}")
-            oldtmp = tmp
+                status = "غير معروف"
+            progress_str = "`{0}` | `[{1}{2}] {3}%`".format(
+                status,
+                "".join(
+                    Config.FINISHED_PROGRESS_STR for _ in range(math.floor(percentage / 5))
+                ),
+                "".join(
+                    Config.UNFINISHED_PROGRESS_STR
+                    for _ in range(20 - math.floor(percentage / 5))
+                ),
+                round(percentage, 2),
+            )
+
+            tmp = (
+                f"{progress_str}\n"
+                f"`{humanbytes(current)} of {humanbytes(total)}"
+                f" @ {humanbytes(speed)}`\n"
+                f"**ETA :**` {time_formatter(eta)}`\n"
+                f"**Duration :** `{time_formatter(elapsed_time)}`"
+            )
+            if tmp != oldtmp:
+                try:
+                    if file_name:
+                        await gdrive.edit(
+                            f"**{prog_type}**\n\n"
+                            f"**اسم الملف: **`{file_name}`**\nالحالة**\n{tmp}"
+                        )
+                    else:
+                        await gdrive.edit(f"**{prog_type}**\n\n" f"**الحالة**\n{tmp}")
+                except Exception as e:
+                    # The progress message is gone (deleted / no rights): drop
+                    # the task entry instead of leaking it, and stop updating.
+                    _TASKS.pop(task_id, None)
+                    LOGS.error(str(e))
+                    return
+                oldtmp = tmp
+    except Exception:
+        _TASKS.pop(task_id, None)
+        raise
 
 
 class CancelProcess(Exception):

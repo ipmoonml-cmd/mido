@@ -186,10 +186,10 @@ async def grpinfo():
     outstr = "**Plugins in Mido are:**\n\n"
     outstr += f"**👩‍💻 Usage : ** `{cmdprefix}help <plugin name>`\n\n"
     category = ["admin", "bot", "fun", "misc", "tools", "utils", "extra"]
-    if Config.BADCAT:
+    if getattr(Config, "BADCAT", False):
         category.append("useless")
     for cat in category:
-        plugins = GRP_INFO[cat]
+        plugins = GRP_INFO.get(cat, [])
         outstr += f"**{hemojis[cat]} {cat.title()} **({len(plugins)})\n"
         for plugin in plugins:
             outstr += f"`{plugin}`  "
@@ -200,13 +200,13 @@ async def grpinfo():
 async def cmdlist():
     outstr = "**Total list of Commands in your Mido are :**\n\n"
     category = ["admin", "bot", "fun", "misc", "tools", "utils", "extra"]
-    if Config.BADCAT:
+    if getattr(Config, "BADCAT", False):
         category.append("useless")
     for cat in category:
-        plugins = GRP_INFO[cat]
+        plugins = GRP_INFO.get(cat, [])
         outstr += f"**{hemojis[cat]} {cat.title()} ** - {len(plugins)}\n\n"
         for plugin in plugins:
-            cmds = PLG_INFO[plugin]
+            cmds = PLG_INFO.get(plugin, [])
             outstr += f"• **{plugin.title()} has {len(cmds)} commands**\n"
             for cmd in sorted(cmds):
                 outstr += f"  - `{cmdprefix}{cmd}`\n"

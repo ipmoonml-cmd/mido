@@ -22,7 +22,7 @@ async def _(event):
     input_str = "".join(event.text.split(maxsplit=1)[1:])
     reply = await event.get_reply_message()
     if not input_str and reply:
-        input_str = reply.text
+        input_str = (reply.text or reply.message or "").strip()
     if not input_str:
         return await edit_delete(
             event, "**⎉╎بالـرد ع رابـط او باضافـة رابـط مع الامـر ...**", 10
@@ -56,7 +56,7 @@ async def _(event):
     input_str = "".join(event.text.split(maxsplit=1)[1:])
     reply = await event.get_reply_message()
     if not input_str and reply:
-        input_str = reply.text
+        input_str = reply.text or ""
     if not input_str:
         return await edit_delete(
             event, "**⎉╎بالـرد ع رابـط او باضافـة رابـط مع الامـر ...**", 10
@@ -92,7 +92,7 @@ async def _(event):
     input_str = "".join(event.text.split(maxsplit=1)[1:])
     reply = await event.get_reply_message()
     if not input_str and reply:
-        input_str = reply.text
+        input_str = reply.text or ""
     if not input_str:
         return await edit_delete(
             event, "**⎉╎بالـرد ع رابـط او باضافـة رابـط مع الامـر ...**", 10
@@ -134,7 +134,7 @@ async def _(event):
     input_str = "".join(event.text.split(maxsplit=1)[1:])
     reply = await event.get_reply_message()
     if not input_str and reply:
-        input_str = reply.text
+        input_str = (reply.text or reply.message or "").strip()
     if not input_str:
         return await edit_delete(
             event, "**⎉╎بالـرد ع رابـط او باضافـة رابـط مع الامـر ...**", 10

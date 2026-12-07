@@ -6,7 +6,6 @@
 # <https://www.github.com/Mido/Mido/blob/master/LICENSE/>.
 
 import time
-import asyncio
 import importlib
 import logging
 import glob
@@ -62,7 +61,7 @@ else:
     VPS_NOLOAD = []
 
 bot = zedub
-DEV = 8737160202
+DEV = Config.OWNER_ID  # owner id from config (was a hardcoded dev id)
 
 async def autovars():
     if "ENV" in local_vars:
@@ -79,11 +78,13 @@ async def autovars():
 async def autoname():
     if Config.ALIVE_NAME:
         return
-    await bot.start()
-    await asyncio.sleep(15)
     LOGS.info("جـارِ اضافة فـار الاسـم التلقـائـي .. انتظـر قليـلاً")
-    zelzal = await bot.get_me()
-    zzname = f"{zelzal.first_name}"
+    try:
+        me = await bot.get_me()
+    except Exception as e:
+        LOGS.warning(f"تعذّر جلب اسم المستخدم تلقائياً ({e}) — سيتم تخطي فار الاسم")
+        return
+    zzname = f"{me.first_name}"
     tz = Config.TZ
     try:
         tzDateTime = dt.now(ZoneInfo(tz))
@@ -247,7 +248,8 @@ async def saves():
 
 async def load_plugins(folder, extfolder=None):
     """
-    To load plugins from the mentioned folder
+    To load plugins from the mentioned folder.
+    Returns (success_count, failed_plugin_names).
     """
     if extfolder:
         path = f"{extfolder}/*.py"
@@ -297,6 +299,9 @@ async def load_plugins(folder, extfolder=None):
                 LOGS.info(
                     f"لا يمكنني تحميل {shortname} بسبب الخطأ {e}\nمجلد القاعده {plugin_path}"
                 )
+    # The caller (zira/__main__.py) decides what to do with the counts:
+    # zero loaded plugins is a critical startup failure, and failed plugin
+    # names are reported to the owner instead of being silently skipped.
     if extfolder:
         if not failure:
             failure.append("None")
@@ -304,6 +309,7 @@ async def load_plugins(folder, extfolder=None):
             BOTLOG_CHATID,
             f'Your external repo plugins have imported \n**No of imported plugins :** `{success}`\n**Failed plugins to import :** `{", ".join(failure)}`',
         )
+    return success, failure
 
 async def verifyLoggerGroup():
     """
@@ -373,7 +379,13 @@ async def verifyLoggerGroup():
             LOGS.error("حدث خطأ اثناء التعرف على فار PM_LOGGER_GROUP_ID.\n" + str(e))
     else:
         descript = "لا تقم بحذف هذه المجموعة أو التغيير إلى مجموعة عامه (وظيفتهـا تخزيـن رسـائل الخـاص.)"
-        photozed = await zedub.upload_file(file="zedthon/malath/Apic.jpg")
+        # The legacy image is not shipped in the repo (no zedthon/ dir);
+        # create the group without a photo instead of crashing on a
+        # missing file when this branch ever runs.
+        apic = "zedthon/malath/Apic.jpg"
+        photozed = (
+            await zedub.upload_file(file=apic) if os.path.exists(apic) else None
+        )
         _, groupid = await create_supergroup(
             "كـروب التخـزين", zedub, Config.TG_BOT_USERNAME, descript, photozed
         )

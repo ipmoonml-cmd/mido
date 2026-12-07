@@ -3,7 +3,6 @@ import os
 import re
 
 from telethon.events import CallbackQuery
-from telethon.tl.functions.users import GetUsersRequest
 
 from zira import zedub
 from ..sql_helper.globals import gvarstatus
@@ -13,11 +12,23 @@ from ..sql_helper.globals import gvarstatus
 async def on_plug_in_callback_query_handler(event):
     timestamp = int(event.pattern_match.group(1).decode("UTF-8"))
     uzerid = gvarstatus("hmsa_id")
-    ussr = int(uzerid) if uzerid.isdigit() else uzerid
+    if not uzerid:
+        return await event.answer(
+            "- عـذراً .. الهمسـه غيـر مُعـدّة بعـد (لم يتم ضبط صاحـب الهمسـه)",
+            cache_time=0,
+            alert=True,
+        )
+    ussr = int(uzerid) if str(uzerid).isdigit() else uzerid
     try:
         zzz = await zedub.get_entity(ussr)
-    except ValueError:
-        zzz = await zedub(GetUsersRequest(ussr))
+    except Exception:
+        zzz = None
+    if zzz is None:
+        return await event.answer(
+            "- عـذراً .. تعـذّر العثـور علـى صاحـب الهمسـه",
+            cache_time=0,
+            alert=True,
+        )
     if os.path.exists("./zira/secret.txt"):
         jsondata = json.load(open("./zira/secret.txt"))
         try:

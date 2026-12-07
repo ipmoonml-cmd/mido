@@ -33,7 +33,7 @@ from .Config import Config  # noqa: E402
 from .core.logger import logging  # noqa: E402
 from .core.loop import close_loop, get_loop  # noqa: E402
 from .core.session import SESSION_LOCK, zedub  # noqa: E402
-from .utils import autoname, autovars, mybot, saves  # noqa: E402
+from .utils import autoname, autovars, mybot  # noqa: E402
 from .utils import add_bot_to_logger_group, load_plugins, setup_bot, startupmessage, verifyLoggerGroup  # noqa: E402
 from .utils.loggroups import ensure_log_groups_startup  # noqa: E402
 
@@ -47,14 +47,6 @@ try:
 except Exception as e:
     LOGS.error(f"- {e}")
 
-if not Config.ALIVE_NAME:
-    try:
-        LOGS.info("⌭ بـدء إضافة الاسـم التلقـائـي ⌭")
-        get_loop().run_until_complete(autoname())
-        LOGS.info("✓ تـم إضافة فار الاسـم .. بـنجـاح ✓")
-    except Exception as e:
-        LOGS.error(f"- {e}")
-
 try:
     LOGS.info("⌭ بـدء تنزيـل Mido ⌭")
     get_loop().run_until_complete(setup_bot())
@@ -63,6 +55,16 @@ except Exception as e:
     LOGS.error(f"{str(e)}")
     SESSION_LOCK.release()
     sys.exit()
+
+# autoname() must run AFTER setup_bot(): it uses bot.get_me() on the
+# connected user client (it no longer connects the client itself).
+if not Config.ALIVE_NAME:
+    try:
+        LOGS.info("⌭ بـدء إضافة الاسـم التلقـائـي ⌭")
+        get_loop().run_until_complete(autoname())
+        LOGS.info("✓ تـم إضافة فار الاسـم .. بـنجـاح ✓")
+    except Exception as e:
+        LOGS.error(f"- {e}")
 
 class CatCheck:
     def __init__(self):
@@ -76,19 +78,32 @@ try:
 except Exception as e:
     LOGS.error(f"- {e}")
 
-try:
-    LOGS.info("⌭ الاشتـراك الاجبـاري معطّـل .. تمـام ⌭")
-    get_loop().create_task(saves())
-    LOGS.info("✓ لا يـوجـد أي اشـتـراك اجـبـاري .. بـنجـاح ✓")
-except Exception as e:
-    LOGS.error(f"- {e}")
+# saves() is a disabled no-op (force-subscribe was removed on purpose):
+# there is nothing to run, so just record that state in the log.
+LOGS.info("⌭ الاشتراك الإجباري معطّل — saves() فارغة ولا يوجد ما يُشغَّل ⌭")
 
 
 async def startup_process():
     await ensure_log_groups_startup(zedub)
     await verifyLoggerGroup()
-    await load_plugins("plugins")
-    await load_plugins("assistant")
+    plugins_ok, plugins_failed = await load_plugins("plugins")
+    assistant_ok, assistant_failed = await load_plugins("assistant")
+    failed_plugins = plugins_failed + assistant_failed
+    if plugins_ok + assistant_ok == 0:
+        # A bot with zero plugins answers nothing — stop instead of
+        # looking alive while every command is dead.
+        LOGS.critical("لم يتم تحميل أي ملحق — إيقاف التشغيل بدل العمل بلا أوامر")
+        sys.exit(1)
+    if failed_plugins:
+        LOGS.warning(f"فشل تحميل الملحقات التالية: {', '.join(failed_plugins)}")
+        try:
+            await zedub.send_message(
+                Config.OWNER_ID,
+                "⚠️ **فشل تحميل بعض الملحقات:**\n"
+                + "\n".join(f"• `{name}`" for name in failed_plugins),
+            )
+        except Exception as e:
+            LOGS.error(f"تعذّر إبلاغ المالك بالملحقات الفاشلة: {e}")
     LOGS.info(f"⌔ تـم تنصيـب Mido . . بنجـاح ✓ \n⌔ لـ إظهـار الاوامـر ارسـل (.الاوامر)")
     await verifyLoggerGroup()
     # Read the log-group ids fresh from the zira package: the module-level

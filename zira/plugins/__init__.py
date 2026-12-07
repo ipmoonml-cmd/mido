@@ -30,9 +30,48 @@ thumb_image_path = os.path.join(Config.TMP_DOWNLOAD_DIRECTORY, "thumb_image.jpg"
 mention = f"[{ALIVE_NAME}](tg://user?id={USERID})"
 hmention = f"<a href = tg://user?id={USERID}>{ALIVE_NAME}</a>"
 
-PM_START = []
-PMMESSAGE_CACHE = {}
 PMMENU = "pmpermit_menu" not in Config.NO_LOAD
+
+
+class _BoundedCache(dict):
+    """dict with a size cap (FIFO eviction) so global caches can't grow forever."""
+
+    def __init__(self, maxsize=500, *args, **kwargs):
+        self._maxsize = maxsize
+        super().__init__(*args, **kwargs)
+
+    def __setitem__(self, key, value):
+        if key not in self and len(self) >= self._maxsize:
+            self.pop(next(iter(self)))
+        super().__setitem__(key, value)
+
+    def update(self, *args, **kwargs):
+        for key, value in dict(*args, **kwargs).items():
+            self[key] = value
+
+    def setdefault(self, key, default=None):
+        if key not in self:
+            self[key] = default
+        return self[key]
+
+
+class _BoundedList(list):
+    """list with a size cap (drops the oldest item) so globals can't grow forever."""
+
+    def __init__(self, maxsize=500, *args, **kwargs):
+        self._maxsize = maxsize
+        super().__init__(*args, **kwargs)
+
+    def append(self, item):
+        if len(self) >= self._maxsize:
+            del self[0]
+        super().append(item)
+
+
+# Bound the module-level caches: PM traffic is unbounded over the bot's
+# lifetime, and a plain dict/list here would grow until the process dies.
+PM_START = _BoundedList()
+PMMESSAGE_CACHE = _BoundedCache()
 
 # Gdrive
 TMP_DOWNLOAD_DIRECTORY = Config.TMP_DOWNLOAD_DIRECTORY
