@@ -77,16 +77,33 @@ def _panel_handler(*args, **kwargs):
     return decorator
 
 async def _send_panel(event, text, buttons=None, link_preview=False):
-    """ارسل اللوحة من البوت المساعد (ازراره بتشتغل)، ولو مقدرش يبعت في الشات ده
-    (مثلاً مش عضو في الكروب) ارجع لليوزربوت عشان المحتوى يظهر."""
+    """ارسل اللوحة من البوت المساعد (ازراره بتشتغل).
+    لو البوت مقدرش يبعت في الشات ده (مثلاً المالك ما ضغطش /start عليه،
+    أو البوت مش عضو في الكروب) نسجّل الخطأ في اللوج، ولو فيه أزرار
+    مننزلش أبداً لإرسال من حساب المستخدم — أزراره ميتة — بل نبعت
+    نصاً عادياً يشرح إن لازم /start على البوت المساعد الأول.
+    من غير أزرار، الإرسال العادي من حساب المستخدم زي ما هو."""
     if zedub.tgbot is not None:
         try:
             await zedub.tgbot.send_message(
                 event.chat_id, text, buttons=buttons, link_preview=link_preview
             )
             return
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGS.warning(
+                "تعذر إرسال اللوحة من البوت المساعد في الشات %s: %s: %s",
+                event.chat_id,
+                type(exc).__name__,
+                exc,
+            )
+    if buttons:
+        bot_username = Config.TG_BOT_USERNAME or "البوت المساعد"
+        await event.client.send_message(
+            event.chat_id,
+            f"{text}\n\n**⚠️ اللوحة دي بأزرار، والأزرار مبتشتغلش من حساب مستخدم — لازم تضغط /start على {bot_username} الأول، وبعدها اللوحة هتظهر في شات البوت.**",
+            link_preview=link_preview,
+        )
+        return
     await event.client.send_message(
         event.chat_id, text, buttons=buttons, link_preview=link_preview
     )
@@ -99,13 +116,23 @@ async def _send_with_pic(event, text):
             try:
                 await zedub.tgbot.send_file(event.chat_id, ZPIC, caption=text)
                 return
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGS.warning(
+                    "تعذر إرسال الصورة من البوت المساعد في الشات %s: %s: %s",
+                    event.chat_id,
+                    type(exc).__name__,
+                    exc,
+                )
         try:
             await event.client.send_file(event.chat_id, ZPIC, caption=text)
             return
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGS.warning(
+                "تعذر إرسال الصورة من حساب المستخدم في الشات %s: %s: %s",
+                event.chat_id,
+                type(exc).__name__,
+                exc,
+            )
     await _send_panel(event, text, link_preview=True)
 
 
