@@ -153,7 +153,7 @@ async def get_playlist(event):
 
 
 @zedub.zed_cmd(
-    pattern=r"فيد ?(1)? ?([\S ]*)?",
+    pattern=r"فيد(?:\s|$)(1)? ?([\S ]*)?",
     command=("فيد", plugin_category),
     info={
         "header": "تشغيـل مقـاطع الفيـديـو في المكـالمـات",
@@ -174,11 +174,9 @@ async def get_playlist(event):
 )
 async def play_video(event):
     "لـ تشغيـل مقـاطع الفيـديـو في المكـالمـات"
-    con = event.pattern_match.group(1).lower()
+    con = (event.pattern_match.group(1) or "").lower()
     flag = event.pattern_match.group(1)
     input_str = event.pattern_match.group(2)
-    if con == "فيديو":
-        return
     if input_str == "" and event.reply_to_msg_id:
         input_str = await tg_dl(event)
     if not input_str:
