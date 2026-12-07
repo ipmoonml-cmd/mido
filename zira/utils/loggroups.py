@@ -130,6 +130,54 @@ async def persist_log_group_vars(created):
         return False
 
 
+def apply_log_group_config():
+    """Refresh Config + the zira package globals from the log-group gvars.
+
+    `zira/__init__.py` resolves BOTLOG_CHATID / PM_LOGGER_GROUP_ID once at
+    import time, so when the groups are first created in this same run the
+    live config is stale (BOTLOG off, BOTLOG_CHATID "me", PM group -100)
+    until the next restart. Re-read the gvars saved by
+    `ensure_log_groups()` and apply them now — mirroring the
+    `__init__.py` resolution (BOTLOG_CHATID is the source group id, with
+    the "-100" prefix handling) — so plugins loaded after startup see the
+    real group ids and the bot is added to the groups in this same run.
+    Only a var whose gvar exists is touched.
+    """
+    import zira
+
+    source_gvar = gvarstatus("PRIVATE_GROUP_BOT_API_ID")
+    if source_gvar is not None:
+        try:
+            source_id = int(source_gvar)
+        except (TypeError, ValueError):
+            LOGS.error(f"Bad PRIVATE_GROUP_BOT_API_ID gvar: {source_gvar!r}")
+        else:
+            Config.PRIVATE_GROUP_BOT_API_ID = source_id
+            if str(source_id)[0] != "-":
+                Config.BOTLOG_CHATID = int(f"-{source_id}")
+            else:
+                Config.BOTLOG_CHATID = source_id
+            Config.BOTLOG = True
+            zira.BOTLOG_CHATID = Config.BOTLOG_CHATID
+            zira.BOTLOG = True
+            LOGS.info(f"Applied log group config: BOTLOG_CHATID={Config.BOTLOG_CHATID}")
+    pm_gvar = gvarstatus("PM_LOGGER_GROUP_ID")
+    if pm_gvar is not None:
+        try:
+            pm_id = int(pm_gvar)
+        except (TypeError, ValueError):
+            LOGS.error(f"Bad PM_LOGGER_GROUP_ID gvar: {pm_gvar!r}")
+        else:
+            if str(pm_id)[0] != "-":
+                Config.PM_LOGGER_GROUP_ID = int(f"-{pm_id}")
+            else:
+                Config.PM_LOGGER_GROUP_ID = pm_id
+            zira.PM_LOGGER_GROUP_ID = Config.PM_LOGGER_GROUP_ID
+            LOGS.info(
+                f"Applied log group config: PM_LOGGER_GROUP_ID={Config.PM_LOGGER_GROUP_ID}"
+            )
+
+
 async def ensure_log_groups_startup(client):
     """Startup hook: create-or-reuse the missing log groups.
 
@@ -142,6 +190,7 @@ async def ensure_log_groups_startup(client):
     if all(log_group_configured(var) for var, _n, _d in LOG_GROUP_SPECS):
         return {}
     created = await ensure_log_groups(client)
+    apply_log_group_config()
     if created and railway_configured():
         await persist_log_group_vars(created)
     return created

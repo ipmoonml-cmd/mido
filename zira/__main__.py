@@ -91,9 +91,15 @@ async def startup_process():
     await load_plugins("assistant")
     LOGS.info(f"⌔ تـم تنصيـب Mido . . بنجـاح ✓ \n⌔ لـ إظهـار الاوامـر ارسـل (.الاوامر)")
     await verifyLoggerGroup()
-    await add_bot_to_logger_group(BOTLOG_CHATID)
-    if PM_LOGGER_GROUP_ID != -100:
-        await add_bot_to_logger_group(PM_LOGGER_GROUP_ID)
+    # Read the log-group ids fresh from the zira package: the module-level
+    # imports above are bound once at load time, but ensure_log_groups_startup
+    # (called first in this function) may have created the groups and
+    # refreshed zira.BOTLOG_CHATID / zira.PM_LOGGER_GROUP_ID in this same run.
+    import zira
+
+    await add_bot_to_logger_group(zira.BOTLOG_CHATID)
+    if zira.PM_LOGGER_GROUP_ID != -100:
+        await add_bot_to_logger_group(zira.PM_LOGGER_GROUP_ID)
     await startupmessage()
     Catcheck.sucess = True
     return
