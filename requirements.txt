@@ -80,6 +80,16 @@ akinator.py==0.2.5
 spamwatch==0.3.0
 speedtest-cli==2.1.3
 GitPython==3.2.0
+# ── full merge (Dec 2026): ZED/ZThon ports ───────────────────────────────────
+# .كورونا needs covid (scrapes worldometers; command degrades gracefully
+# without it), .ترست needs pyquery, Heroku commands need heroku3 (and
+# HEROKU_API_KEY + HEROKU_APP_NAME in env), .كومنت needs PyGithub (and
+# GITHUB_ACCESS_TOKEN in env). All four are imported lazily inside their
+# handlers, so a missing library never breaks plugin loading.
+covid==3.0.0
+pyquery==2.1.0
+heroku3==5.2.1
+PyGithub==2.11.0
 
 # ── group-call player (optional — disabled via NO_LOAD=['vcplayer']) ──────────
 # These pull in native, Linux-only wheels (ntgcalls / NodeJS).  They are kept

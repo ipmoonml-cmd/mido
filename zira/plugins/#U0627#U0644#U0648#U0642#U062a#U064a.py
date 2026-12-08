@@ -48,7 +48,7 @@ digitalpic_path = os.path.join(os.getcwd(), "zira", "digital_pic.png")
 autophoto_path = os.path.join(os.getcwd(), "zira", "photo_pfp.png")
 
 NAUTO = gvarstatus("Z_NAUTO") or "(الاسم تلقائي|الاسم الوقتي|اسم وقتي|اسم تلقائي)"
-PAUTO = gvarstatus("Z_PAUTO") or "(البروفايل تلقائي|الصوره الوقتيه|الصورة الوقتية|صوره وقتيه|البروفايل)"
+PAUTO = gvarstatus("Z_PAUTO") or "(البروفايل تلقائي|الصوره الوقتيه|الصورة الوقتية|صوره وقتيه|الصوره تلقائي|البروفايل)"
 BAUTO = gvarstatus("Z_BAUTO") or "(البايو تلقائي|البايو الوقتي|بايو وقتي|نبذه وقتيه|النبذه الوقتيه)"
 
 # كلمات بداية خيارات الوقتي المقبولة لاوامر الالغاء/الايقاف/الانهاء — أي مدخل آخر
@@ -196,7 +196,7 @@ async def _(event):  # sourcery no-metrics
     input_str = event.pattern_match.group(1)
     if not input_str.startswith(TIME_END_OPTS):
         return
-    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه":
+    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه" or input_str == "الصوره تلقائي":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")
             await event.client(
@@ -244,7 +244,7 @@ async def _(event):  # sourcery no-metrics
     input_str = event.pattern_match.group(1)
     if not input_str.startswith(TIME_END_OPTS):
         return
-    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه":
+    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه" or input_str == "الصوره تلقائي":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")
             await event.client(
@@ -292,7 +292,7 @@ async def _(event):  # sourcery no-metrics
     input_str = event.pattern_match.group(1)
     if not input_str.startswith(TIME_END_OPTS):
         return
-    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه":
+    if input_str == "البروفايل تلقائي" or input_str == "البروفايل" or input_str == "البروفايل التلقائي" or input_str == "الصوره الوقتيه" or input_str == "الصورة الوقتية" or input_str == "صوره وقتيه" or input_str == "الصوره تلقائي":
         if gvarstatus("digitalpic") is not None and gvarstatus("digitalpic") == "true":
             delgvar("digitalpic")
             await event.client(
@@ -323,6 +323,7 @@ async def _(event):  # sourcery no-metrics
         "البروفايل تلقائي",
         "الصوره الوقتيه",
         "صوره وقتيه",
+        "الصوره تلقائي",
         "الاسم تلقائي",
         "الاسم الوقتي",
         "اسم تلقائي",
